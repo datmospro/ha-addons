@@ -45,9 +45,13 @@ export function createApp({
   );
   const list = (kind) =>
     db
-      .prepare("SELECT body, rev FROM docs WHERE kind=? ORDER BY id")
+      .prepare("SELECT body, rev, rowid FROM docs WHERE kind=? ORDER BY id")
       .all(kind)
-      .map((row) => ({ ...JSON.parse(row.body), _rev: row.rev }));
+      .map((row) => ({
+        ...JSON.parse(row.body),
+        _rev: row.rev,
+        ...(kind === "recipe" ? { _added_order: row.rowid } : {}),
+      }));
   const get = (kind, id) => {
     const row = db
       .prepare("SELECT body,rev FROM docs WHERE kind=? AND id=?")
@@ -65,6 +69,13 @@ export function createApp({
     }
     const clean = { ...data };
     delete clean._rev;
+    if (kind === "recipe") {
+      clean.created_at = old
+        ? (old.created_at ?? null)
+        : data.created_at === undefined
+          ? Date.now()
+          : data.created_at;
+    }
     db.prepare(
       "INSERT INTO docs(kind,id,body,rev) VALUES(?,?,?,1) ON CONFLICT(kind,id) DO UPDATE SET body=excluded.body, rev=docs.rev+1",
     ).run(kind, id, JSON.stringify(clean));
@@ -584,7 +595,17 @@ export function createApp({
         if (path === "/api/restore") {
           if (b.format !== "mesa-backup-v1" || b.confirm !== "RESTAURAR")
             throw new Error("Copia o confirmación no válida");
-          const recipes = b.recipes.map(validateRecipe);
+          // Exports retain insertion order even for recipes without a timestamp.
+          const rows = [...b.recipes];
+          if (rows.every((r) => Number.isSafeInteger(r._added_order)))
+            rows.sort((a, b) => a._added_order - b._added_order);
+          const recipes = rows.map((r) => ({
+            ...validateRecipe(r),
+            created_at:
+              Number.isSafeInteger(r.created_at) && r.created_at > 0
+                ? r.created_at
+                : null,
+          }));
           const s = validateSettings(b.settings);
           const stock = b.stock.map((x) => {
             if (!recipes.some((r) => r.id === x.recipe_id))

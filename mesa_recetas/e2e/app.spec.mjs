@@ -20,6 +20,51 @@ test.afterEach(async ({ request }) => {
   });
 });
 
+test("Orden del recetario: fecha, nombre, macros y tiempo con filtros", async ({ page, request }) => {
+  const template = baseline.recipes[0];
+  const tag = "Prueba de orden";
+  const rows = [
+    { title: "Gamma", minutes: 35, kcal: 100, protein: 15 },
+    { title: "Beta", minutes: 10, kcal: 400, protein: 20 },
+    { title: "Álfa", minutes: 25, kcal: 200, protein: 13 },
+  ].map(({ title, minutes, kcal, protein }, index) => ({
+    ...template,
+    title,
+    minutes,
+    tags: [tag],
+    nutrition: { ...template.nutrition, kcal, protein },
+    ...(index === 2 ? { yield_mode: "units", yield_quantity: 1, servings: 3 } : {}),
+  }));
+  const imported = await request.post("/api/import", { data: { recipes: rows } });
+  expect(imported.ok()).toBeTruthy();
+
+  await page.goto("/#recipes");
+  const order = page.getByLabel("Ordenar por");
+  const titles = page.locator(".recipe-card .title");
+  await page.getByRole("button", { name: tag, exact: true }).click();
+  await expect(order).toHaveValue("newest");
+  await expect(titles).toHaveText(["Álfa", "Beta", "Gamma"]);
+  const cases = [
+    ["oldest", ["Gamma", "Beta", "Álfa"]],
+    ["name-asc", ["Álfa", "Beta", "Gamma"]],
+    ["name-desc", ["Gamma", "Beta", "Álfa"]],
+    ["kcal-desc", ["Álfa", "Beta", "Gamma"]],
+    ["kcal-asc", ["Gamma", "Beta", "Álfa"]],
+    ["protein-desc", ["Álfa", "Beta", "Gamma"]],
+    ["protein-asc", ["Gamma", "Beta", "Álfa"]],
+    ["time-desc", ["Gamma", "Álfa", "Beta"]],
+    ["time-asc", ["Beta", "Álfa", "Gamma"]],
+  ];
+  for (const [value, expected] of cases) {
+    await order.selectOption(value);
+    await expect(titles).toHaveText(expected);
+  }
+  await page.getByRole("searchbox", { name: "Buscar recetas" }).fill("Beta");
+  await expect(titles).toHaveText(["Beta"]);
+  await page.reload();
+  await expect(order).toHaveValue("time-asc");
+});
+
 test("Alarmas locales: sin selector, Reloj en el propio Android y respaldo separado", async ({
   page,
   request,

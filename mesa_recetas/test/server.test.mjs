@@ -46,6 +46,44 @@ test("API: CRUD, conflicto de edición e importación atómica", async (t) => {
   assert.equal(imported.body.imported, 1);
   assert.equal((await request("state")).body.recipes.length, 13);
 });
+test("API: el alta de una receta se conserva al editar y restaurar", async (t) => {
+  const { request } = await fixture(t);
+  const backup = (await request("export")).body;
+  const template = backup.recipes[0];
+  const legacyRows = ["z-antigua", "a-antigua"].map((id) => ({
+    ...template,
+    id,
+    created_at: undefined,
+    _added_order: undefined,
+  }));
+  assert.equal(
+    (await request("restore", { ...backup, recipes: legacyRows, confirm: "RESTAURAR" })).status,
+    200,
+  );
+  const legacy = (await request("state")).body.recipes;
+  const first = legacy.find((r) => r.id === "z-antigua");
+  const second = legacy.find((r) => r.id === "a-antigua");
+  assert.equal(first.created_at, null);
+  assert.ok(first._added_order < second._added_order);
+  assert.equal((await request("recipe", { ...first, title: "Editada" })).body.created_at, null);
+
+  const created = await request("recipe", { ...template, id: "nueva", _rev: 0 });
+  assert.equal(created.status, 200);
+  assert.ok(created.body.created_at > 0);
+  const edit = await request("recipe", { ...created.body, created_at: 1, title: "Nueva editada" });
+  assert.equal(edit.body.created_at, created.body.created_at);
+  assert.equal((await request("import", { recipes: [template] })).status, 200);
+  const exported = (await request("export")).body;
+  const imported = exported.recipes.find((r) => ![first.id, second.id, "nueva"].includes(r.id));
+  assert.ok(imported.created_at > 0);
+  assert.equal((await request("restore", { ...exported, confirm: "RESTAURAR" })).status, 200);
+  const restored = (await request("state")).body.recipes;
+  const byId = Object.fromEntries(restored.map((r) => [r.id, r]));
+  assert.equal(byId.nueva.created_at, created.body.created_at);
+  assert.equal(byId[imported.id].created_at, imported.created_at);
+  assert.equal(byId[first.id].created_at, null);
+  assert.ok(byId[first.id]._added_order < byId[second.id]._added_order);
+});
 test("API: plan, compra, reservas, consumo único y copia de seguridad", async (t) => {
   const { request } = await fixture(t);
   const p = (

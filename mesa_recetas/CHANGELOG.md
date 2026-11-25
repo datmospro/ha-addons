@@ -1,3 +1,8 @@
+# 1.4.0
+
+- Ordena el recetario por fecha de alta, nombre, calorías, proteína o tiempo, en ambas direcciones. El orden elegido se recuerda en el navegador y se combina con los filtros.
+- Las recetas anteriores a esta versión usan el orden en que se añadieron. Las nuevas conservan la fecha de alta al editarse y restaurarse.
+
 # 1.3.0
 
 - Los temporizadores normales y personalizados abren el Reloj en el mismo Android que pulsa el botón, mediante un enlace local de Companion. No hay selector ni destinatario compartido.

@@ -79,6 +79,36 @@ const niceDate = (iso) =>
     day: "numeric",
     month: "short",
   });
+const recipeNameOrder = new Intl.Collator("es", {
+  sensitivity: "base",
+  numeric: true,
+});
+const byRecipeName = (a, b) => recipeNameOrder.compare(a.title, b.title);
+const byRecipeAdded = (a, b) =>
+  (a.created_at ?? 0) - (b.created_at ?? 0) || a._added_order - b._added_order;
+const byNutrition = (key) => (a, b) =>
+  nutritionPerUnit(a)[key] - nutritionPerUnit(b)[key];
+const byCalories = byNutrition("kcal");
+const byProtein = byNutrition("protein");
+const recipeSorts = new Map([
+  ["newest", ["Más recientes", (a, b) => byRecipeAdded(b, a)]],
+  ["oldest", ["Más antiguas", byRecipeAdded]],
+  ["name-asc", ["Nombre · A–Z", byRecipeName]],
+  ["name-desc", ["Nombre · Z–A", (a, b) => byRecipeName(b, a)]],
+  ["kcal-desc", ["Calorías · de más a menos", (a, b) => byCalories(b, a)]],
+  ["kcal-asc", ["Calorías · de menos a más", byCalories]],
+  ["protein-desc", ["Proteína · de más a menos", (a, b) => byProtein(b, a)]],
+  ["protein-asc", ["Proteína · de menos a más", byProtein]],
+  ["time-asc", ["Tiempo · más rápidas primero", (a, b) => a.minutes - b.minutes]],
+  ["time-desc", ["Tiempo · más largas primero", (a, b) => b.minutes - a.minutes]],
+]);
+const recipeSortKey = "mesa-recipe-sort";
+let recipeSort = "newest";
+try {
+  const saved = localStorage.getItem(recipeSortKey);
+  if (recipeSorts.has(saved)) recipeSort = saved;
+} catch {}
+
 let state,
   route = "recipes",
   week = monday(),
@@ -265,6 +295,14 @@ function renderRecipes() {
         .toLowerCase()
         .includes(query.toLowerCase()),
   );
+  const [, compare] = recipeSorts.get(recipeSort);
+  filtered.sort((a, b) => compare(a, b) || byRecipeName(a, b));
+  const sortOptions = [...recipeSorts]
+    .map(
+      ([key, [label]]) =>
+        `<option value="${key}"${key === recipeSort ? " selected" : ""}>${label}</option>`,
+    )
+    .join("");
   const today = (new Date().getDay() + 6) % 7,
     todayPlan = state.plans.find((p) => p.week === monday()),
     nut = daily(today, todayPlan),
@@ -280,7 +318,7 @@ function renderRecipes() {
   return `${pageHead("¿Qué cocinamos?", "Tus recetas favoritas, listas para compartir mesa.", btn(`${icon("plus")} Nueva receta`, "new-recipe", "primary"))}
     ${!query && filter === "Todas" ? `<section class="hero"><div class="hero-content"><div class="eyebrow">${todayPlan ? "Hoy en tu mesa" : "Cocina con calma"}</div><h2>${esc(todayPlan ? hero?.title || "Tu semana está preparada" : "Menos improvisar. Más disfrutar.")}</h2><p>${todayPlan ? `${n(nut.kcal)} / ${n(state.settings.kcal_max)} kcal por persona hoy · ${n(nut.protein)} g de proteína` : "Organiza tus platos, prepara la semana y disfruta de cocinar sin prisas."}</p>${btn(`${todayPlan ? "Ver mi semana" : "Planificar mi semana"} ${icon("arrow")}`, "go-week", "primary")}</div><div class="hero-image"><img src="${esc(hero?.image || "photos/pollo.jpg")}" alt="${esc(hero?.title || "Plato preparado")}" loading="eager"></div></section>` : ""}
     <div class="flex between wrap"><div class="search grow">${icon("search")}<input id="recipe-search" type="search" placeholder="Busca un plato o ingrediente…" aria-label="Buscar recetas" value="${esc(query)}"></div>${btn(`${icon("download")} Importar`, "import-dialog", "ghost")}</div><div class="filters">${categories.map((c) => btn(esc(c), "filter", c === filter ? "selected" : "", `data-value="${esc(c)}"`)).join("")}</div>
-    <div class="section-label"><h2>${filter === "Todas" ? "Tu recetario" : esc(filter)}</h2><span class="muted small">${filtered.length} recetas</span></div><div class="recipe-grid">${filtered.map(recipeCard).join("")}</div>${!filtered.length ? empty("Todavía no hay recetas aquí.", "Añade una receta o cambia los filtros.") : ""}`;
+    <div class="section-label recipe-list-header"><div><h2>${filter === "Todas" ? "Tu recetario" : esc(filter)}</h2><span class="muted small">${filtered.length} recetas</span></div><label class="recipe-sort"><span class="muted small">Ordenar por</span><select id="recipe-sort">${sortOptions}</select></label></div><div class="recipe-grid">${filtered.map(recipeCard).join("")}</div>${!filtered.length ? empty("Todavía no hay recetas aquí.", "Añade una receta o cambia los filtros.") : ""}`;
 }
 function recipeCard(r) {
   return `<article class="recipe-card"><button class="photo" data-action="open-recipe" data-id="${esc(r.id)}" aria-label="Abrir ${esc(r.title)}"><img src="${esc(r.image || "photos/verduras.jpg")}" alt="${esc(r.title)}" loading="lazy"></button>${btn(icon("heart"), "favorite", `icon favorite ${r.favorite ? "on" : ""}`, `data-id="${esc(r.id)}" aria-label="${r.favorite ? "Quitar de" : "Añadir a"} favoritos" aria-pressed="${r.favorite}"`)}<div class="card-body"><span class="pill accent">${esc(r.category)}</span><button class="title" data-action="open-recipe" data-id="${esc(r.id)}">${esc(r.title)}</button><div class="card-meta"><span class="flex">${icon("clock")}${n(r.minutes)} min</span>${r.freezable ? `<span class="flex">${icon("snow")}Congelable</span>` : ""}</div><div class="card-nutrition"><span class="accent">${n(nutritionPerUnit(r).kcal)} kcal${isUnits(r) ? ` / ${esc(r.yield_unit)}` : ""}</span><span class="muted">${n(nutritionPerUnit(r).protein)} g proteína</span></div></div></article>`;
@@ -1385,6 +1423,15 @@ document.addEventListener("input", (e) => {
 });
 document.addEventListener("change", async (e) => {
   const el = e.target;
+  if (el.id === "recipe-sort" && recipeSorts.has(el.value)) {
+    recipeSort = el.value;
+    try {
+      localStorage.setItem(recipeSortKey, recipeSort);
+    } catch {}
+    render();
+    $("#recipe-sort").focus();
+    return;
+  }
   try {
     if (el.name === "yield_mode" && el.closest("#recipe-form"))
       updateYieldEditor();
