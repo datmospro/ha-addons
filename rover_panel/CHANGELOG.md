@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0
+
+- Estado compartido: `lastPlayed` por máquina para la sección
+  Recientes del panel.
+
 ## 1.2.0
 
 - Estado compartido ampliado: favoritos por máquina (con marca de

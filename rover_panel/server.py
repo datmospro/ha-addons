@@ -20,7 +20,7 @@ HTML_PATH = os.environ.get("PANEL_HTML", "/addon_config/panel.html")
 STATE_PATH = os.environ.get("PANEL_STATE", "/data/state.json")
 PORT = 8099
 LOCK = threading.Lock()
-EMPTY = {"lastId": 0, "plays": {}, "mineIds": [], "playsResetAt": 0, "favorites": {}}
+EMPTY = {"lastId": 0, "plays": {}, "mineIds": [], "playsResetAt": 0, "favorites": {}, "lastPlayed": {}}
 
 
 def load_state():
@@ -28,7 +28,7 @@ def load_state():
         with open(STATE_PATH, "r", encoding="utf-8") as fh:
             data = json.load(fh)
     except (OSError, ValueError):
-        return dict(EMPTY, plays={}, mineIds=[], favorites={})
+        return dict(EMPTY, plays={}, mineIds=[], favorites={}, lastPlayed={})
     return {
         "lastId": int(data.get("lastId") or 0),
         "plays": {str(k): int(v) for k, v in (data.get("plays") or {}).items()},
@@ -38,6 +38,9 @@ def load_state():
             str(k): {"fav": bool(v.get("fav")), "ts": int(v.get("ts") or 0)}
             for k, v in (data.get("favorites") or {}).items()
             if isinstance(v, dict)
+        },
+        "lastPlayed": {
+            str(k): int(v) for k, v in (data.get("lastPlayed") or {}).items()
         },
     }
 
@@ -86,6 +89,13 @@ def merge(state, incoming):
             continue
         if ts > state["favorites"].get(str(name), {}).get("ts", 0):
             state["favorites"][str(name)] = {"fav": bool(fav.get("fav")), "ts": ts}
+    for name, ts in (incoming.get("lastPlayed") or {}).items():
+        try:
+            ts = int(ts)
+        except (TypeError, ValueError):
+            continue
+        if ts > state["lastPlayed"].get(str(name), 0):
+            state["lastPlayed"][str(name)] = ts
     return state
 
 
