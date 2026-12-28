@@ -1,0 +1,21 @@
+name: "Rover Panel"
+version: "1.0.0"
+slug: "rover_panel"
+description: "Panel HTML privado servido tras el login de Home Assistant (ingress). El HTML vive en la carpeta privada del add-on, no en www."
+url: "https://github.com/datmospro/ha-addons/tree/main/rover_panel"
+arch:
+  - amd64
+  - aarch64
+startup: application
+boot: auto
+init: false
+ingress: true
+ingress_port: 8099
+panel_icon: "mdi:gamepad-variant"
+panel_title: "Rover Panel"
+map:
+  - type: addon_config
+    read_only: true
+    path: /addon_config
+options: {}
+schema: {}
