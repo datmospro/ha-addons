@@ -20,7 +20,7 @@ HTML_PATH = os.environ.get("PANEL_HTML", "/addon_config/panel.html")
 STATE_PATH = os.environ.get("PANEL_STATE", "/data/state.json")
 PORT = 8099
 LOCK = threading.Lock()
-EMPTY = {"lastId": 0, "plays": {}, "mineIds": []}
+EMPTY = {"lastId": 0, "plays": {}, "mineIds": [], "playsResetAt": 0, "favorites": {}}
 
 
 def load_state():
@@ -28,11 +28,17 @@ def load_state():
         with open(STATE_PATH, "r", encoding="utf-8") as fh:
             data = json.load(fh)
     except (OSError, ValueError):
-        return dict(EMPTY, plays={}, mineIds=[])
+        return dict(EMPTY, plays={}, mineIds=[], favorites={})
     return {
         "lastId": int(data.get("lastId") or 0),
         "plays": {str(k): int(v) for k, v in (data.get("plays") or {}).items()},
         "mineIds": [int(i) for i in (data.get("mineIds") or [])],
+        "playsResetAt": int(data.get("playsResetAt") or 0),
+        "favorites": {
+            str(k): {"fav": bool(v.get("fav")), "ts": int(v.get("ts") or 0)}
+            for k, v in (data.get("favorites") or {}).items()
+            if isinstance(v, dict)
+        },
     }
 
 
@@ -49,13 +55,21 @@ def merge(state, incoming):
         state["lastId"] = max(state["lastId"], int(incoming.get("lastId") or 0))
     except (TypeError, ValueError):
         pass
-    for name, count in (incoming.get("plays") or {}).items():
-        try:
-            count = int(count)
-        except (TypeError, ValueError):
-            continue
-        if count > state["plays"].get(str(name), 0):
-            state["plays"][str(name)] = count
+    try:
+        reset_at = int(incoming.get("playsResetAt") or 0)
+    except (TypeError, ValueError):
+        reset_at = 0
+    if reset_at > state["playsResetAt"]:
+        state["playsResetAt"] = reset_at
+        state["plays"] = {}
+    if reset_at >= state["playsResetAt"]:
+        for name, count in (incoming.get("plays") or {}).items():
+            try:
+                count = int(count)
+            except (TypeError, ValueError):
+                continue
+            if count > state["plays"].get(str(name), 0):
+                state["plays"][str(name)] = count
     mine = set(state["mineIds"])
     for pid in incoming.get("mineIds") or []:
         try:
@@ -63,6 +77,15 @@ def merge(state, incoming):
         except (TypeError, ValueError):
             continue
     state["mineIds"] = sorted(mine)[-500:]
+    for name, fav in (incoming.get("favorites") or {}).items():
+        if not isinstance(fav, dict):
+            continue
+        try:
+            ts = int(fav.get("ts") or 0)
+        except (TypeError, ValueError):
+            continue
+        if ts > state["favorites"].get(str(name), {}).get("ts", 0):
+            state["favorites"][str(name)] = {"fav": bool(fav.get("fav")), "ts": ts}
     return state
 
 

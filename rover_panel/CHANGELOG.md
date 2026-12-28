@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- Estado compartido ampliado: favoritos por máquina (con marca de
+  tiempo, se puede desfavoritar) y reinicio de contadores para todos
+  los clientes (`playsResetAt`).
+
 ## 1.1.0
 
 - Estado compartido entre clientes: `GET/POST /state` guarda el último
