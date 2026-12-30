@@ -4,7 +4,7 @@
 <title>Panel de modelos</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%}
-body{background:radial-gradient(120% 90% at 50% 0%,#16202e 0%,#0a0e14 55%,#06090f 100%);color:#e8eef4;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+body{background:radial-gradient(90% 60% at 85% 8%,rgba(20,184,166,.16),transparent 60%),radial-gradient(80% 55% at 8% 30%,rgba(56,89,199,.14),transparent 60%),radial-gradient(120% 90% at 50% 0%,#101a28 0%,#070b12 55%,#04070c 100%);color:#e8eef4;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
 h1{font-size:15px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#9fb4c4;margin:2px 0 0;text-align:center}
 .sub{text-align:center;color:#5f7488;font-size:12px;margin-top:4px}
 .stage{position:relative;height:430px;margin-top:8px}
@@ -37,8 +37,27 @@ button:disabled{opacity:.35;cursor:default}
 .err{display:none;background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.4);color:#fecaca;border-radius:14px;padding:12px 14px;font-size:14px;margin-top:14px;text-align:center}
 .foot{text-align:center;color:#4c6072;font-size:11px;margin-top:14px}
 @media(min-width:700px){.stage{height:500px}.o2{width:430px;height:430px}}
+
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(1px 1px at 12% 22%,#fff9,transparent),radial-gradient(1px 1px at 78% 12%,#fff8,transparent),radial-gradient(1.5px 1.5px at 64% 38%,#cffff4aa,transparent),radial-gradient(1px 1px at 30% 64%,#fff7,transparent),radial-gradient(1px 1px at 90% 58%,#fff8,transparent),radial-gradient(1.5px 1.5px at 45% 82%,#bfe9ff99,transparent),radial-gradient(1px 1px at 8% 88%,#fff7,transparent),radial-gradient(1px 1px at 55% 6%,#fff9,transparent)}
+.stage{height:470px}
+.orbit{transform:translate(-50%,-50%) rotate(-14deg) scaleY(.82)}
+.o1{width:290px;height:290px}.o2{width:410px;height:410px}
+.core{width:150px;height:150px;background:radial-gradient(circle at 50% 58%,rgba(153,246,228,.95),rgba(20,184,166,.35) 34%,rgba(10,25,38,.15) 62%,transparent 72%);box-shadow:none}
+.core .temp{color:#a7f3ea;text-shadow:0 0 24px rgba(45,212,191,.8)}
+.ball{width:104px;height:104px;position:relative}
+.ball::after{content:"";position:absolute;inset:-13px;border:1px solid rgba(94,234,212,.35);border-radius:50%;transform:rotate(-18deg) scaleY(.86)}
+.on .ball,.busy .ball{background:radial-gradient(circle at 32% 28%,#d9fff8 0%,#7de8dc 22%,#1fb6a6 48%,#0b6e73 72%,#063f4d 100%);box-shadow:0 0 55px rgba(45,212,191,.55),inset -18px -14px 34px rgba(0,20,30,.55),inset 10px 8px 22px rgba(255,255,255,.25)}
+.busy .ball{background:radial-gradient(circle at 32% 28%,#e6fff9 0%,#8ff0df 24%,#22c3b2 50%,#0e7c86 74%,#073b4d 100%)}
+.off .ball{width:78px;height:78px;background:radial-gradient(circle at 34% 28%,#9aa7b4,#55626f 45%,#2b3642 72%,#141c25);box-shadow:inset -14px -10px 26px rgba(0,0,0,.6)}
+.off .ball::after{border-color:rgba(148,163,184,.22)}
+.planet{width:150px}.planet .name{font-size:19px}
+.chip{background:rgba(13,25,38,.72);backdrop-filter:blur(8px);border-color:rgba(94,234,212,.16);padding:10px 14px}
+button{background:linear-gradient(92deg,#2dd4bf,#5eead4 55%,#99f6e4);box-shadow:0 8px 28px rgba(45,212,191,.28);border-radius:18px;padding:19px}
+button.secondary{background:rgba(13,25,38,.8);border:1px solid rgba(94,234,212,.25);color:#e6f4f1;box-shadow:none}
+h1{font-size:19px;letter-spacing:.04em;text-transform:none;color:#f2f7fa;text-align:left}
+.sub{text-align:left}
 </style></head><body>
-<h1>Panel de modelos</h1><div class="sub" id="updated">Conectando…</div>
+<h1>Modelos locales</h1><div class="sub" id="updated">Conectando…</div>
 <div class="stage">
  <div class="orbit o2"></div><div class="orbit o1"></div>
  <svg class="arcs" viewBox="0 0 250 250">
