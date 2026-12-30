@@ -49,17 +49,17 @@ button:disabled{opacity:.4}
 #bar-ram{background:linear-gradient(90deg,#22d3ee,#34d399)}
 
 .gauges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:22px;padding:14px 10px 10px}
-.gauge{text-align:center}.gauge svg{width:100%;max-width:92px}
+.gauge{text-align:center}.gauge svg{width:100%;max-width:104px}
 .gauge path{transition:stroke-dashoffset .8s}
-.gval{font-size:16px;font-weight:700;margin-top:-26px}
+.gval{font-size:17px;font-weight:700;margin-top:-34px;position:relative}
 .glabel{font-size:10px;letter-spacing:.12em;color:#a99fc0;margin-top:2px}
 </style></head><body>
 <header><h1>Modelos locales</h1><div class="hw" id="hw">—</div></header>
 <div class="gauges">
- <div class="gauge"><svg viewBox="0 0 100 62"><path d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="9" stroke-linecap="round"/><path id="g-gpu" d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="url(#gg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="145" stroke-dashoffset="145"/><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#ec4899"/><stop offset=".55" stop-color="#8b5cf6"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs></svg><div class="gval" id="hw-gpu">–</div><div class="glabel">GPU</div></div>
- <div class="gauge"><svg viewBox="0 0 100 62"><path d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="9" stroke-linecap="round"/><path id="g-vram" d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="url(#gg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="145" stroke-dashoffset="145"/></svg><div class="gval" id="hw-vram">–</div><div class="glabel">VRAM GiB</div></div>
- <div class="gauge"><svg viewBox="0 0 100 62"><path d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="9" stroke-linecap="round"/><path id="g-ram" d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="url(#gg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="145" stroke-dashoffset="145"/></svg><div class="gval" id="hw-ram">–</div><div class="glabel">RAM GiB</div></div>
- <div class="gauge"><svg viewBox="0 0 100 62"><path d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="9" stroke-linecap="round"/><path id="g-temp" d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="#fb923c" stroke-width="9" stroke-linecap="round" stroke-dasharray="145" stroke-dashoffset="145"/></svg><div class="gval" id="hw-temp">–</div><div class="glabel">TEMP</div></div>
+ <div class="gauge"><svg viewBox="0 0 100 62"><path d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="10" stroke-linecap="round"/><path id="g-gpu" d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="url(#gg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="145" stroke-dashoffset="145"/><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#ec4899"/><stop offset=".55" stop-color="#8b5cf6"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs></svg><div class="gval" id="hw-gpu">–</div><div class="glabel">GPU</div></div>
+ <div class="gauge"><svg viewBox="0 0 100 62"><path d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="10" stroke-linecap="round"/><path id="g-vram" d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="url(#gg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="145" stroke-dashoffset="145"/></svg><div class="gval" id="hw-vram">–</div><div class="glabel">VRAM GiB</div></div>
+ <div class="gauge"><svg viewBox="0 0 100 62"><path d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="10" stroke-linecap="round"/><path id="g-ram" d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="url(#gg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="145" stroke-dashoffset="145"/></svg><div class="gval" id="hw-ram">–</div><div class="glabel">RAM GiB</div></div>
+ <div class="gauge"><svg viewBox="0 0 100 62"><path d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="10" stroke-linecap="round"/><path id="g-temp" d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="#fb923c" stroke-width="9" stroke-linecap="round" stroke-dasharray="145" stroke-dashoffset="145"/></svg><div class="gval" id="hw-temp">–</div><div class="glabel">TEMP</div></div>
 </div>
 <section class="hero">
  <div class="who"><span class="orb"></span><div><span class="name" id="hero-name">—</span><span class="pill" id="hero-pill">…</span><div class="state" id="hero-state">Conectando…</div></div></div>
@@ -116,7 +116,7 @@ function render(s){
  if(!s)return;last=s;
  const g=s.gpu||{},r=s.ram||{},models=s.models||[];
  $("hw").innerHTML=`<b>${(g.name||"GPU").replace("NVIDIA GeForce ","")}</b> · ${g.temp??"–"}°`;
- $("g-gpu").style.strokeDashoffset=145*(1-(g.load??0)/100);$("hw-gpu").textContent=(g.load??"–")+"%";$("g-temp").style.strokeDashoffset=145*(1-Math.min(g.temp??0,100)/100);$("hw-temp").textContent=(g.temp??"–")+"°C";
+ $("g-gpu").style.strokeDashoffset=145*(1-(g.load??0)/100);$("hw-gpu").textContent=(g.load??"–")+"%";$("g-temp").style.strokeDashoffset=145*(1-Math.min(g.temp??0,90)/90);$("hw-temp").textContent=(g.temp??"–")+"°C";
  if(g.total){$("g-vram").style.strokeDashoffset=145*(1-g.used/g.total);$("hw-vram").textContent=(g.used/1024).toFixed(1)+"/"+(g.total/1024).toFixed(0)}
  if(r.total){$("g-ram").style.strokeDashoffset=145*(1-r.used/r.total);$("hw-ram").textContent=(r.used/1073741824).toFixed(1)+"/"+(r.total/1073741824).toFixed(0)}
  const hero=models.find(m=>m.loaded&&(m.state==="prefill"||m.state==="generating"||m.state==="busy"||(m.active||0)>0))
@@ -139,9 +139,10 @@ function render(s){
  const box=$("actions");box.innerHTML="";
  for(const m of models){
   const b=document.createElement("button");
-  if(!m.loaded){b.textContent=`Cargar ${name(m)}`;b.onclick=()=>action(m.id,"load","Cargar")}
+  const otherLoaded=models.some(x=>x.loaded&&x.id!==m.id);
+  if(!m.loaded){b.textContent=otherLoaded?`Cargar ${name(m)} (descarga antes el activo)`:`Cargar ${name(m)}`;b.onclick=()=>action(m.id,"load","Cargar");if(otherLoaded)b.disabled=true}
   else{b.textContent=`Descargar ${name(m)}`;b.className="secondary";b.onclick=()=>action(m.id,"unload","Descargar")}
-  b.disabled=busy;box.appendChild(b);
+  if(busy)b.disabled=true;box.appendChild(b);
   if(m.id==="basalt"&&m.state!=="off"){
    const d=document.createElement("button");d.textContent="Detener servidor Basalt";d.className="danger";d.disabled=busy;
    d.onclick=()=>action(m.id,"stop","Detener servidor");box.appendChild(d);
