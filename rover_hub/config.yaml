@@ -1,6 +1,6 @@
 name: "Rover Dashboard"
 description: "Hub de paneles y servicios"
-version: "1.6.0"
+version: "1.7.0"
 slug: "rover_hub"
 init: false
 arch:
