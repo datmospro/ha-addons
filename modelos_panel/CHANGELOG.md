@@ -1,4 +1,7 @@
 # Changelog
 
+## 1.1.0
+- Interfaz orbital mobile-first servida desde el add-on; el PC solo aporta el motor vía /api con token.
+
 ## 1.0.0
 - Proxy ingress al Panel de modelos del PC con token secreto y panel solo admin.

@@ -32,6 +32,23 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def _panel(self):
+        try:
+            body=open("/panel.html","rb").read()
+        except OSError:
+            body=b"panel.html no encontrado"
+        self.send_response(200)
+        self.send_header("Content-Type","text/html; charset=utf-8")
+        self.send_header("Content-Length",str(len(body)))
+        self.send_header("Cache-Control","no-store")
+        self.end_headers();self.wfile.write(body)
+
+    def do_GET(self):
+        if self.path in ("/","/index.html"):
+            self._panel()
+        else:
+            self._proxy()
+
     def _proxy(self):
         opts = load_options()
         host = str(opts.get("pc_host") or "").strip()
@@ -82,7 +99,6 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             conn.close()
 
-    do_GET = _proxy
     do_POST = _proxy
     do_PUT = _proxy
     do_DELETE = _proxy
