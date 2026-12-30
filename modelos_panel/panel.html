@@ -4,13 +4,13 @@
 <title>Modelos locales</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%}
-body{background:radial-gradient(110% 70% at 90% -10%,rgba(217,70,239,.20),transparent 55%),radial-gradient(100% 65% at -10% 25%,rgba(56,189,248,.16),transparent 55%),radial-gradient(90% 60% at 50% 115%,rgba(251,146,60,.12),transparent 55%),#14101d;color:#f5f1fa;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+body{background:radial-gradient(110% 70% at 90% -10%,rgba(236,72,153,.32),transparent 55%),radial-gradient(100% 65% at -10% 25%,rgba(59,130,246,.30),transparent 55%),radial-gradient(90% 60% at 50% 115%,rgba(251,146,60,.12),transparent 55%),#0d0a1a;color:#f5f1fa;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
 header{display:flex;justify-content:space-between;align-items:baseline}
 h1{font-size:21px;font-weight:700;margin:0;letter-spacing:-.01em}
 .hw{font-size:12px;color:#a99fc0;text-align:right;line-height:1.5}
 .hw b{color:#ddd3f2;font-weight:600}
 .hero{margin-top:18px;border-radius:28px;padding:24px 22px 18px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12);position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:0;border-radius:28px;padding:1.5px;background:linear-gradient(120deg,#f472b6,#a78bfa,#22d3ee);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.hero::before{content:"";position:absolute;inset:0;border-radius:28px;padding:1.5px;background:linear-gradient(120deg,#ec4899,#8b5cf6,#38bdf8);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
 .orb{width:52px;height:52px;border-radius:50%;background:conic-gradient(from 210deg,#f9a8d4,#c4b5fd,#67e8f9,#fda4af,#f9a8d4);filter:saturate(1.15);box-shadow:0 0 34px rgba(196,181,253,.45);display:inline-block;vertical-align:middle}
 .hero .who{display:flex;align-items:center;gap:14px}
 .hero .name{font-size:26px;font-weight:700}
@@ -30,7 +30,7 @@ canvas{width:100%;height:92px;display:block;margin-top:6px}
 .row .state{font-size:12.5px;color:#a99fc0}
 .row .rate{font-size:15px;color:#e9e2f8;font-weight:600;white-space:nowrap}
 .actions{display:grid;gap:10px;margin-top:18px}
-button{appearance:none;border:0;border-radius:999px;padding:17px;font-size:16px;font-weight:650;cursor:pointer;color:#1c1030;background:linear-gradient(92deg,#f9a8d4,#c4b5fd 55%,#67e8f9);box-shadow:0 10px 30px rgba(167,139,250,.30)}
+button{appearance:none;border:0;border-radius:999px;padding:17px;font-size:16px;font-weight:650;cursor:pointer;color:#fff;background:linear-gradient(92deg,#ec4899,#8b5cf6 55%,#38bdf8);box-shadow:0 10px 30px rgba(167,139,250,.30)}
 button.secondary{background:rgba(255,255,255,.07);color:#efe9fb;border:1px solid rgba(255,255,255,.14);box-shadow:none}
 button.danger{background:transparent;color:#9a8db8;font-weight:500;padding:9px;font-size:14px;box-shadow:none}
 button:disabled{opacity:.4}
@@ -47,12 +47,19 @@ button:disabled{opacity:.4}
 #bar-gpu{background:linear-gradient(90deg,#f472b6,#a78bfa)}
 #bar-vram{background:linear-gradient(90deg,#a78bfa,#22d3ee)}
 #bar-ram{background:linear-gradient(90deg,#22d3ee,#34d399)}
+
+.gauges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:22px;padding:14px 10px 10px}
+.gauge{text-align:center}.gauge svg{width:100%;max-width:92px}
+.gauge path{transition:stroke-dashoffset .8s}
+.gval{font-size:16px;font-weight:700;margin-top:-26px}
+.glabel{font-size:10px;letter-spacing:.12em;color:#a99fc0;margin-top:2px}
 </style></head><body>
 <header><h1>Modelos locales</h1><div class="hw" id="hw">—</div></header>
-<div class="hwbars">
- <div class="hwrow"><span>GPU</span><div class="bar"><i id="bar-gpu" style="width:0%"></i></div><b id="hw-gpu">–</b></div>
- <div class="hwrow"><span>VRAM</span><div class="bar"><i id="bar-vram" style="width:0%"></i></div><b id="hw-vram">–</b></div>
- <div class="hwrow"><span>RAM</span><div class="bar"><i id="bar-ram" style="width:0%"></i></div><b id="hw-ram">–</b></div>
+<div class="gauges">
+ <div class="gauge"><svg viewBox="0 0 100 62"><path d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="9" stroke-linecap="round"/><path id="g-gpu" d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="url(#gg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="145" stroke-dashoffset="145"/><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#ec4899"/><stop offset=".55" stop-color="#8b5cf6"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs></svg><div class="gval" id="hw-gpu">–</div><div class="glabel">GPU</div></div>
+ <div class="gauge"><svg viewBox="0 0 100 62"><path d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="9" stroke-linecap="round"/><path id="g-vram" d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="url(#gg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="145" stroke-dashoffset="145"/></svg><div class="gval" id="hw-vram">–</div><div class="glabel">VRAM GiB</div></div>
+ <div class="gauge"><svg viewBox="0 0 100 62"><path d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="9" stroke-linecap="round"/><path id="g-ram" d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="url(#gg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="145" stroke-dashoffset="145"/></svg><div class="gval" id="hw-ram">–</div><div class="glabel">RAM GiB</div></div>
+ <div class="gauge"><svg viewBox="0 0 100 62"><path d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="9" stroke-linecap="round"/><path id="g-temp" d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="#fb923c" stroke-width="9" stroke-linecap="round" stroke-dasharray="145" stroke-dashoffset="145"/></svg><div class="gval" id="hw-temp">–</div><div class="glabel">TEMP</div></div>
 </div>
 <section class="hero">
  <div class="who"><span class="orb"></span><div><span class="name" id="hero-name">—</span><span class="pill" id="hero-pill">…</span><div class="state" id="hero-state">Conectando…</div></div></div>
@@ -99,13 +106,9 @@ function drawChart(){
  const X=t=>W-(now-t)/span*W, Y=v=>H-8-(v/max)*(H-22);
  const grad=ctx.createLinearGradient(0,0,W,0);
  grad.addColorStop(0,"#f472b6");grad.addColorStop(.55,"#a78bfa");grad.addColorStop(1,"#22d3ee");
- ctx.beginPath();
- pts.forEach((p,i)=>i?ctx.lineTo(X(p.t),Y(p.rate)):ctx.moveTo(X(p.t),Y(p.rate)));
- ctx.strokeStyle=grad;ctx.lineWidth=4;ctx.lineJoin="round";ctx.stroke();
- ctx.lineTo(X(pts[pts.length-1].t),H);ctx.lineTo(X(pts[0].t),H);ctx.closePath();
- const fill=ctx.createLinearGradient(0,0,0,H);
- fill.addColorStop(0,"rgba(167,139,250,.30)");fill.addColorStop(1,"rgba(167,139,250,0)");
- ctx.fillStyle=fill;ctx.fill();
+ const bw=Math.max(5,W/72);
+ pts.forEach(p=>{const h=Math.max(6,H-Y(p.rate));ctx.fillStyle=grad;
+  ctx.beginPath();ctx.roundRect(X(p.t)-bw/2,H-h,bw*.62,h,bw*.31);ctx.fill()});
  const lp=pts[pts.length-1];
  ctx.beginPath();ctx.arc(X(lp.t),Y(lp.rate),7,0,7);ctx.fillStyle="#67e8f9";ctx.fill();
 }
@@ -113,9 +116,9 @@ function render(s){
  if(!s)return;last=s;
  const g=s.gpu||{},r=s.ram||{},models=s.models||[];
  $("hw").innerHTML=`<b>${(g.name||"GPU").replace("NVIDIA GeForce ","")}</b> · ${g.temp??"–"}°`;
- $("bar-gpu").style.width=(g.load??0)+"%";$("hw-gpu").textContent=(g.load??"–")+"%";
- if(g.total){$("bar-vram").style.width=(g.used/g.total*100)+"%";$("hw-vram").textContent=(g.used/1024).toFixed(1)+"/"+(g.total/1024).toFixed(0)+" GiB"}
- if(r.total){$("bar-ram").style.width=(r.used/r.total*100)+"%";$("hw-ram").textContent=(r.used/1073741824).toFixed(1)+"/"+(r.total/1073741824).toFixed(1)+" GiB"}
+ $("g-gpu").style.strokeDashoffset=145*(1-(g.load??0)/100);$("hw-gpu").textContent=(g.load??"–")+"%";$("g-temp").style.strokeDashoffset=145*(1-Math.min(g.temp??0,100)/100);$("hw-temp").textContent=(g.temp??"–")+"°C";
+ if(g.total){$("g-vram").style.strokeDashoffset=145*(1-g.used/g.total);$("hw-vram").textContent=(g.used/1024).toFixed(1)+"/"+(g.total/1024).toFixed(0)}
+ if(r.total){$("g-ram").style.strokeDashoffset=145*(1-r.used/r.total);$("hw-ram").textContent=(r.used/1073741824).toFixed(1)+"/"+(r.total/1073741824).toFixed(0)}
  const hero=models.find(m=>m.loaded&&(m.state==="prefill"||m.state==="generating"||m.state==="busy"||(m.active||0)>0))
         ||models.find(m=>m.loaded)||models[0];
  if(hero){
