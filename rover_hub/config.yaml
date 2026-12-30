@@ -1,0 +1,16 @@
+name: "Rover Dashboard"
+description: "Hub de paneles y servicios"
+version: "1.0.0"
+slug: "rover_hub"
+init: false
+arch:
+  - aarch64
+  - amd64
+  - armhf
+  - armv7
+  - i386
+ingress: true
+ingress_port: 8101
+panel_icon: "mdi:view-dashboard"
+panel_title: "Rover Dashboard"
+panel_admin: false
