@@ -4,23 +4,20 @@
 <title>Rover Dashboard</title>
 <style>
 *{box-sizing:border-box;margin:0}
-body{min-height:100vh;color:#f6f2fc;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
-background:radial-gradient(90% 55% at 95% -5%,rgba(236,72,153,.30),transparent 55%),
-radial-gradient(85% 50% at -5% 35%,rgba(59,130,246,.26),transparent 55%),
-radial-gradient(70% 45% at 60% 110%,rgba(139,92,246,.25),transparent 55%),
-linear-gradient(180deg,#171126,#0c0917 60%,#090713);
-padding:26px 16px calc(26px + env(safe-area-inset-bottom))}
+body{min-height:100vh;color:#eef1f8;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:#1a1c24;
+padding:26px 18px calc(26px + env(safe-area-inset-bottom))}
 .wrap{max-width:560px;margin:0 auto}
 h1{font-size:28px;font-weight:800;letter-spacing:-.02em}
-.sub{color:#aa9fc4;font-size:13.5px;margin:4px 0 26px}
-h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#aa9fc4;margin:26px 4px 12px;font-weight:700}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
-.tile{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 8px 16px;border-radius:24px;text-decoration:none;color:#f6f2fc;
-background:transparent;border:1px solid transparent;
-transition:transform .15s ease,border-color .15s ease}
-.tile:active{transform:scale(.96)}
-.tile:hover{background:rgba(255,255,255,.06)}
-.tile img{width:72px;height:72px;object-fit:contain;filter:drop-shadow(0 10px 22px rgba(0,0,0,.45))}
+.sub{color:#7d8698;font-size:13.5px;margin:4px 0 26px}
+h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#7d8698;margin:28px 4px 14px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:18px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px 8px 16px;border-radius:28px;text-decoration:none;color:#eef1f8;
+background:#1a1c24;
+box-shadow:10px 10px 20px #0c0d11,-10px -10px 20px #282b37;
+transition:box-shadow .15s ease}
+.tile:active{box-shadow:inset 8px 8px 16px #0c0d11,inset -8px -8px 16px #282b37}
+.tile img{width:72px;height:72px;object-fit:contain}
 .tile span{font-size:13.5px;font-weight:650;text-align:center;line-height:1.2}
 .big{grid-template-columns:1fr 1fr}
 .big .tile{padding:24px 10px 20px}
@@ -32,21 +29,21 @@ transition:transform .15s ease,border-color .15s ease}
 
 <h2>Mis paneles</h2>
 <div class="grid big">
- <a class="tile" target="_top" href="/app/eb5fd4d8_rover_panel"><img src="./icons/maquinas.svg?v=150" alt=""><span>Sould Park</span></a>
- <a class="tile" target="_top" href="/app/eb5fd4d8_modelos_panel"><img src="./icons/modelos.svg?v=150" alt=""><span>IA Local</span></a>
- <a class="tile" target="_top" href="/app/eb5fd4d8_helio_controller"><img src="./icons/helio.svg?v=150" alt=""><span>Helio Controller</span></a>
- <a class="tile" target="_top" href="/home-finance/0"><img src="./icons/finanzas.svg?v=150" alt=""><span>Home Finance</span></a>
- <a class="tile" target="_top" href="/app/eb5fd4d8_mesa_recetas"><img src="./icons/mesa.svg?v=150" alt=""><span>Mesa · Recetas</span></a>
+ <a class="tile" target="_top" href="/app/eb5fd4d8_rover_panel"><img src="./icons/maquinas.svg?v=160" alt=""><span>Sould Park</span></a>
+ <a class="tile" target="_top" href="/app/eb5fd4d8_modelos_panel"><img src="./icons/modelos.svg?v=160" alt=""><span>IA Local</span></a>
+ <a class="tile" target="_top" href="/app/eb5fd4d8_helio_controller"><img src="./icons/helio.svg?v=160" alt=""><span>Helio Controller</span></a>
+ <a class="tile" target="_top" href="/home-finance/0"><img src="./icons/finanzas.svg?v=160" alt=""><span>Home Finance</span></a>
+ <a class="tile" target="_top" href="/app/eb5fd4d8_mesa_recetas"><img src="./icons/mesa.svg?v=160" alt=""><span>Mesa · Recetas</span></a>
 </div>
 
 <h2>Servicios</h2>
 <div class="grid">
- <a class="tile" href="https://roverfilms.famrover.xyz" target="_blank" rel="noopener"><img src="./icons/jellyfin.svg?v=150" alt=""><span>Jellyfin</span></a>
- <a class="tile" href="https://roverphotos30.duckdns.org" target="_blank" rel="noopener"><img src="./icons/immich.svg?v=150" alt=""><span>Immich</span></a>
- <a class="tile" href="https://roverrecetas.famrover.xyz/" target="_blank" rel="noopener"><img src="./icons/tandoor-recipes.svg?v=150" alt=""><span>Tandoor</span></a>
- <a class="tile" href="http://192.168.0.160:81/" target="_blank" rel="noopener"><img src="./icons/nginx.svg?v=150" alt=""><span>Nginx Proxy</span></a>
- <a class="tile" href="http://192.168.0.160:7878/" target="_blank" rel="noopener"><img src="./icons/radarr.svg?v=150" alt=""><span>Radarr</span></a>
- <a class="tile" href="http://192.168.0.160:9696/" target="_blank" rel="noopener"><img src="./icons/prowlarr.svg?v=150" alt=""><span>Prowlarr</span></a>
- <a class="tile" href="http://192.168.0.169:8080/" target="_blank" rel="noopener"><img src="./icons/qbittorrent.svg?v=150" alt=""><span>qBittorrent</span></a>
+ <a class="tile" href="https://roverfilms.famrover.xyz" target="_blank" rel="noopener"><img src="./icons/jellyfin.svg?v=160" alt=""><span>Jellyfin</span></a>
+ <a class="tile" href="https://roverphotos30.duckdns.org" target="_blank" rel="noopener"><img src="./icons/immich.svg?v=160" alt=""><span>Immich</span></a>
+ <a class="tile" href="https://roverrecetas.famrover.xyz/" target="_blank" rel="noopener"><img src="./icons/tandoor-recipes.svg?v=160" alt=""><span>Tandoor</span></a>
+ <a class="tile" href="http://192.168.0.160:81/" target="_blank" rel="noopener"><img src="./icons/nginx.svg?v=160" alt=""><span>Nginx Proxy</span></a>
+ <a class="tile" href="http://192.168.0.160:7878/" target="_blank" rel="noopener"><img src="./icons/radarr.svg?v=160" alt=""><span>Radarr</span></a>
+ <a class="tile" href="http://192.168.0.160:9696/" target="_blank" rel="noopener"><img src="./icons/prowlarr.svg?v=160" alt=""><span>Prowlarr</span></a>
+ <a class="tile" href="http://192.168.0.169:8080/" target="_blank" rel="noopener"><img src="./icons/qbittorrent.svg?v=160" alt=""><span>qBittorrent</span></a>
 </div>
 </div></body></html>
