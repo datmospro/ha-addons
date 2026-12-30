@@ -11,38 +11,43 @@ padding:26px 18px calc(26px + env(safe-area-inset-bottom))}
 h1{font-size:28px;font-weight:800;letter-spacing:-.02em}
 .sub{color:#7d8698;font-size:13.5px;margin:4px 0 26px}
 h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#7d8698;margin:28px 4px 14px;font-weight:700}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px 8px 16px;border-radius:26px;text-decoration:none;color:#eef1f8;
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px 8px;border-radius:22px;text-decoration:none;color:#eef1f8;
 background:#262933;
-box-shadow:9px 9px 18px #121318,-9px -9px 18px #3a3f4f;
+box-shadow:8px 8px 16px #121318,-8px -8px 16px #3a3f4f;
 transition:box-shadow .15s ease}
-.tile:active{box-shadow:inset 8px 8px 16px #121318,inset -8px -8px 16px #3a3f4f}
-.tile img{width:72px;height:72px;object-fit:contain}
-.tile span{font-size:13.5px;font-weight:650;text-align:center;line-height:1.2}
-.big .tile{padding:24px 10px 20px}
-.big .tile img{width:88px;height:88px}
-.big .tile span{font-size:15px}
+.tile:active{box-shadow:inset 7px 7px 14px #121318,inset -7px -7px 14px #3a3f4f}
+.tile img{width:52px;height:52px;object-fit:contain}
+.tile span{font-size:11px;font-weight:650;text-align:center;line-height:1.2}
+.circ{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.citem{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:#dfe5f0}
+.cbtn{width:62px;height:62px;border-radius:50%;background:#262933;
+box-shadow:7px 7px 14px #121318,-7px -7px 14px #3a3f4f;
+display:flex;align-items:center;justify-content:center;transition:box-shadow .15s ease}
+.citem:active .cbtn{box-shadow:inset 6px 6px 12px #121318,inset -6px -6px 12px #3a3f4f}
+.cbtn img{width:36px;height:36px;object-fit:contain}
+.cname{font-size:11px;font-weight:650;text-align:center;line-height:1.2}
 </style></head><body><div class="wrap">
 <h1>Rover Dashboard</h1>
 <div class="sub">Tus paneles y servicios, en un solo sitio</div>
 
 <h2>Mis paneles</h2>
-<div class="grid big">
- <a class="tile" target="_top" href="/app/eb5fd4d8_rover_panel"><img src="./icons/maquinas.svg?v=170" alt=""><span>Sould Park</span></a>
- <a class="tile" target="_top" href="/app/eb5fd4d8_modelos_panel"><img src="./icons/modelos.svg?v=170" alt=""><span>IA Local</span></a>
- <a class="tile" target="_top" href="/app/eb5fd4d8_helio_controller"><img src="./icons/helio.svg?v=170" alt=""><span>Helio Controller</span></a>
- <a class="tile" target="_top" href="/home-finance/0"><img src="./icons/finanzas.svg?v=170" alt=""><span>Home Finance</span></a>
- <a class="tile" target="_top" href="/app/eb5fd4d8_mesa_recetas"><img src="./icons/mesa.svg?v=170" alt=""><span>Mesa · Recetas</span></a>
+<div class="grid">
+ <a class="tile" target="_top" href="/app/eb5fd4d8_rover_panel"><img src="./icons/maquinas.svg?v=180" alt=""><span>Sould Park</span></a>
+ <a class="tile" target="_top" href="/app/eb5fd4d8_modelos_panel"><img src="./icons/modelos.svg?v=180" alt=""><span>IA Local</span></a>
+ <a class="tile" target="_top" href="/app/eb5fd4d8_helio_controller"><img src="./icons/helio.svg?v=180" alt=""><span>Helio Controller</span></a>
+ <a class="tile" target="_top" href="/home-finance/0"><img src="./icons/finanzas.svg?v=180" alt=""><span>Home Finance</span></a>
+ <a class="tile" target="_top" href="/app/eb5fd4d8_mesa_recetas"><img src="./icons/mesa.svg?v=180" alt=""><span>Mesa · Recetas</span></a>
 </div>
 
 <h2>Servicios</h2>
-<div class="grid">
- <a class="tile" href="https://roverfilms.famrover.xyz" target="_blank" rel="noopener"><img src="./icons/jellyfin.svg?v=170" alt=""><span>Jellyfin</span></a>
- <a class="tile" href="https://roverphotos30.duckdns.org" target="_blank" rel="noopener"><img src="./icons/immich.svg?v=170" alt=""><span>Immich</span></a>
- <a class="tile" href="https://roverrecetas.famrover.xyz/" target="_blank" rel="noopener"><img src="./icons/tandoor-recipes.svg?v=170" alt=""><span>Tandoor</span></a>
- <a class="tile" href="http://192.168.0.160:81/" target="_blank" rel="noopener"><img src="./icons/nginx.svg?v=170" alt=""><span>Nginx Proxy</span></a>
- <a class="tile" href="http://192.168.0.160:7878/" target="_blank" rel="noopener"><img src="./icons/radarr.svg?v=170" alt=""><span>Radarr</span></a>
- <a class="tile" href="http://192.168.0.160:9696/" target="_blank" rel="noopener"><img src="./icons/prowlarr.svg?v=170" alt=""><span>Prowlarr</span></a>
- <a class="tile" href="http://192.168.0.169:8080/" target="_blank" rel="noopener"><img src="./icons/qbittorrent.svg?v=170" alt=""><span>qBittorrent</span></a>
+<div class="circ">
+ <a class="citem" href="https://roverfilms.famrover.xyz" target="_blank" rel="noopener"><span class="cbtn"><img src="./icons/jellyfin.svg?v=180" alt=""></span><span class="cname">Jellyfin</span></a>
+ <a class="citem" href="https://roverphotos30.duckdns.org" target="_blank" rel="noopener"><span class="cbtn"><img src="./icons/immich.svg?v=180" alt=""></span><span class="cname">Immich</span></a>
+ <a class="citem" href="https://roverrecetas.famrover.xyz/" target="_blank" rel="noopener"><span class="cbtn"><img src="./icons/tandoor-recipes.svg?v=180" alt=""></span><span class="cname">Tandoor</span></a>
+ <a class="citem" href="http://192.168.0.160:81/" target="_blank" rel="noopener"><span class="cbtn"><img src="./icons/nginx.svg?v=180" alt=""></span><span class="cname">Nginx Proxy</span></a>
+ <a class="citem" href="http://192.168.0.160:7878/" target="_blank" rel="noopener"><span class="cbtn"><img src="./icons/radarr.svg?v=180" alt=""></span><span class="cname">Radarr</span></a>
+ <a class="citem" href="http://192.168.0.160:9696/" target="_blank" rel="noopener"><span class="cbtn"><img src="./icons/prowlarr.svg?v=180" alt=""></span><span class="cname">Prowlarr</span></a>
+ <a class="citem" href="http://192.168.0.169:8080/" target="_blank" rel="noopener"><span class="cbtn"><img src="./icons/qbittorrent.svg?v=180" alt=""></span><span class="cname">qBittorrent</span></a>
 </div>
 </div></body></html>
