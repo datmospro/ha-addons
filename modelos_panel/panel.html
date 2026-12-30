@@ -3,89 +3,92 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Modelos locales</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;min-height:100%}
-body{background:radial-gradient(110% 70% at 90% -10%,rgba(236,72,153,.32),transparent 55%),radial-gradient(100% 65% at -10% 25%,rgba(59,130,246,.30),transparent 55%),radial-gradient(90% 60% at 50% 115%,rgba(251,146,60,.12),transparent 55%),#0d0a1a;color:#f5f1fa;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
-header{display:flex;justify-content:space-between;align-items:baseline}
-h1{font-size:21px;font-weight:700;margin:0;letter-spacing:-.01em}
-.hw{font-size:12px;color:#a99fc0;text-align:right;line-height:1.5}
-.hw b{color:#ddd3f2;font-weight:600}
-.hero{margin-top:18px;border-radius:28px;padding:24px 22px 18px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12);position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:0;border-radius:28px;padding:1.5px;background:linear-gradient(120deg,#ec4899,#8b5cf6,#38bdf8);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
-.orb{width:52px;height:52px;border-radius:50%;background:conic-gradient(from 210deg,#f9a8d4,#c4b5fd,#67e8f9,#fda4af,#f9a8d4);filter:saturate(1.15);box-shadow:0 0 34px rgba(196,181,253,.45);display:inline-block;vertical-align:middle}
-.hero .who{display:flex;align-items:center;gap:14px}
-.hero .name{font-size:26px;font-weight:700}
-.hero .state{font-size:13px;color:#c9bfe0}
-.pill{display:inline-block;background:rgba(52,211,153,.16);color:#6ee7b7;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;margin-left:8px;vertical-align:middle}
-.big{font-size:76px;font-weight:200;line-height:1.05;margin-top:14px;letter-spacing:-.02em}
-.big small{font-size:20px;color:#b7abd4;font-weight:400}
-canvas{width:100%;height:92px;display:block;margin-top:6px}
-.axis{display:flex;justify-content:space-between;font-size:11px;color:#8d81ab;margin-top:2px}
-.meta{font-size:13px;color:#b7abd4;margin-top:10px}
-.list{margin-top:16px;display:grid;gap:10px}
-.row{display:flex;align-items:center;gap:13px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:14px 16px}
-.row .orb{width:34px;height:34px;box-shadow:none;flex:none}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;color:#f6f2fc;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:radial-gradient(90% 55% at 95% -5%,rgba(236,72,153,.28),transparent 55%),
+radial-gradient(85% 50% at -5% 30%,rgba(59,130,246,.24),transparent 55%),
+linear-gradient(180deg,#171126,#0c0917 60%,#090713);
+padding:22px 16px calc(22px + env(safe-area-inset-bottom))}
+.wrap{max-width:540px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:22px;font-weight:750;letter-spacing:-.02em}
+.sub{font-size:12.5px;color:#aa9fc4;margin-top:2px}
+.chip{flex:none;font-size:12px;font-weight:650;color:#e9e2fb;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);padding:7px 12px;border-radius:999px}
+.card{background:linear-gradient(165deg,rgba(255,255,255,.075),rgba(255,255,255,.028));border:1px solid rgba(255,255,255,.10);border-radius:24px;padding:18px;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.hw-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.hw-head .t{font-weight:700;font-size:15px}
+.hw-head .temp{font-size:13px;color:#fdba74;font-weight:650}
+.hw-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}
+.metric .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+.metric .lab{font-size:11px;letter-spacing:.13em;color:#aa9fc4;font-weight:650}
+.metric .val{font-size:14px;font-weight:700}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;transition:width .8s ease}
+.grad{background:linear-gradient(90deg,#ec4899,#8b5cf6,#38bdf8)}
+.orange{background:linear-gradient(90deg,#f59e0b,#f97316)}
+.hero{position:relative;overflow:hidden;padding:22px}
+.hero::before{content:"";position:absolute;inset:0;border-radius:24px;padding:1.5px;background:linear-gradient(120deg,#ec4899,#8b5cf6,#38bdf8);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.who{display:flex;align-items:center;gap:14px}
+.orb{width:50px;height:50px;flex:none;border-radius:16px;background:conic-gradient(from 210deg,#f9a8d4,#c4b5fd,#67e8f9,#fda4af,#f9a8d4);box-shadow:0 8px 26px rgba(139,92,246,.45);display:grid;place-items:center;font-size:22px;color:#fff}
+.name{font-size:24px;font-weight:750;line-height:1.1}
+.state{font-size:13px;color:#c4b8de;margin-top:3px}
+.pill{margin-left:auto;flex:none;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;background:rgba(52,211,153,.16);color:#6ee7b7}
+.pill.off{background:rgba(255,255,255,.08);color:#aa9fc4}
+.big{font-size:72px;font-weight:200;line-height:1;margin:18px 0 4px;letter-spacing:-.03em}
+.big small{font-size:19px;color:#aa9fc4;font-weight:450;letter-spacing:0}
+canvas{width:100%;height:84px;display:block}
+.axis{display:flex;justify-content:space-between;font-size:11px;color:#8d81ab;margin-top:4px}
+.meta{font-size:13px;color:#c4b8de;margin-top:12px;min-height:18px}
+.actions{display:flex;flex-direction:column;gap:10px}
+button{appearance:none;border:0;width:100%;padding:17px;border-radius:999px;font-size:16px;font-weight:700;cursor:pointer;color:#fff;background:linear-gradient(92deg,#ec4899,#8b5cf6 55%,#38bdf8);box-shadow:0 12px 32px rgba(139,92,246,.35)}
+button.secondary{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);box-shadow:none}
+button.danger{background:transparent;box-shadow:none;color:#9a8db8;font-weight:550;padding:8px;font-size:14px}
+button:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
+.list{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:13px;padding:15px 16px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.row .orb{width:38px;height:38px;border-radius:12px;font-size:17px;box-shadow:none}
 .row.off .orb{background:conic-gradient(from 210deg,#4b4358,#5d5470,#3d364c,#4b4358)}
 .row .info{flex:1;min-width:0}
-.row .name{font-weight:650;font-size:16px}
-.row .state{font-size:12.5px;color:#a99fc0}
-.row .rate{font-size:15px;color:#e9e2f8;font-weight:600;white-space:nowrap}
-.actions{display:grid;gap:10px;margin-top:18px}
-button{appearance:none;border:0;border-radius:999px;padding:17px;font-size:16px;font-weight:650;cursor:pointer;color:#fff;background:linear-gradient(92deg,#ec4899,#8b5cf6 55%,#38bdf8);box-shadow:0 10px 30px rgba(167,139,250,.30)}
-button.secondary{background:rgba(255,255,255,.07);color:#efe9fb;border:1px solid rgba(255,255,255,.14);box-shadow:none}
-button.danger{background:transparent;color:#9a8db8;font-weight:500;padding:9px;font-size:14px;box-shadow:none}
-button:disabled{opacity:.4}
-.err{display:none;background:rgba(248,113,113,.13);border:1px solid rgba(248,113,113,.4);color:#fecaca;border-radius:16px;padding:12px 14px;font-size:14px;margin-top:14px;text-align:center}
-.foot{display:flex;justify-content:space-between;font-size:12px;color:#8d81ab;margin-top:16px}
+.row .name{font-size:16px}
+.row .state{font-size:12.5px}
+.row .rate{font-weight:700;font-size:15px;white-space:nowrap}
+.err{display:none;background:rgba(248,113,113,.13);border:1px solid rgba(248,113,113,.4);color:#fecaca;border-radius:16px;padding:12px 14px;font-size:14px;text-align:center}
+.foot{display:flex;justify-content:space-between;font-size:12px;color:#8d81ab;padding:2px 4px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d399;margin-right:6px}
 .dot.bad{background:#f87171}
+</style></head><body><div class="wrap">
+<header><div><h1>Modelos locales</h1><div class="sub">IA en tu PC, sin nube</div></div><span class="chip" id="gpu-chip">RTX 3060</span></header>
 
-.hwbars{margin-top:12px;display:grid;gap:7px}
-.hwrow{display:grid;grid-template-columns:44px 1fr 92px;align-items:center;gap:10px;font-size:11.5px;color:#a99fc0}
-.hwrow b{color:#ddd3f2;font-weight:600;text-align:right}
-.bar{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
-.bar i{display:block;height:100%;border-radius:99px;transition:width .8s}
-#bar-gpu{background:linear-gradient(90deg,#f472b6,#a78bfa)}
-#bar-vram{background:linear-gradient(90deg,#a78bfa,#22d3ee)}
-#bar-ram{background:linear-gradient(90deg,#22d3ee,#34d399)}
+<section class="card">
+ <div class="hw-head"><span class="t">Hardware</span><span class="temp" id="temp">–°C</span></div>
+ <div class="hw-grid">
+  <div class="metric"><div class="top"><span class="lab">GPU</span><span class="val" id="v-gpu">–</span></div><div class="bar"><i class="grad" id="b-gpu"></i></div></div>
+  <div class="metric"><div class="top"><span class="lab">VRAM</span><span class="val" id="v-vram">–</span></div><div class="bar"><i class="grad" id="b-vram"></i></div></div>
+  <div class="metric"><div class="top"><span class="lab">RAM</span><span class="val" id="v-ram">–</span></div><div class="bar"><i class="grad" id="b-ram"></i></div></div>
+  <div class="metric"><div class="top"><span class="lab">TEMP</span><span class="val" id="v-temp">–</span></div><div class="bar"><i class="orange" id="b-temp"></i></div></div>
+ </div>
+</section>
 
-.gauges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:22px;padding:14px 10px 10px}
-.gauge{text-align:center}.gauge svg{width:100%;max-width:104px}
-.gauge path{transition:stroke-dashoffset .8s}
-.gval{font-size:17px;font-weight:700;margin-top:-34px;position:relative}
-.glabel{font-size:10px;letter-spacing:.12em;color:#a99fc0;margin-top:2px}
-
-.gauges{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border-radius:26px;padding:18px 12px 14px;gap:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
-.gauge svg{max-width:112px;filter:drop-shadow(0 0 7px rgba(139,92,246,.45))}
-.gauge path{stroke-width:11}
-.gval{font-size:18px;margin-top:-38px;text-shadow:0 2px 12px rgba(0,0,0,.5)}
-.glabel{font-size:10.5px;color:#b7abd4;margin-top:5px}
-</style></head><body>
-<header><h1>Modelos locales</h1><div class="hw" id="hw">—</div></header>
-<div class="gauges">
- <div class="gauge"><svg viewBox="0 0 100 62"><path d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="10" stroke-linecap="round"/><path id="g-gpu" d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="url(#gg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="145" stroke-dashoffset="145"/><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#ec4899"/><stop offset=".55" stop-color="#8b5cf6"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs></svg><div class="gval" id="hw-gpu">–</div><div class="glabel">GPU</div></div>
- <div class="gauge"><svg viewBox="0 0 100 62"><path d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="10" stroke-linecap="round"/><path id="g-vram" d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="url(#gg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="145" stroke-dashoffset="145"/></svg><div class="gval" id="hw-vram">–</div><div class="glabel">VRAM GiB</div></div>
- <div class="gauge"><svg viewBox="0 0 100 62"><path d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="10" stroke-linecap="round"/><path id="g-ram" d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="url(#gg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="145" stroke-dashoffset="145"/></svg><div class="gval" id="hw-ram">–</div><div class="glabel">RAM GiB</div></div>
- <div class="gauge"><svg viewBox="0 0 100 62"><path d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="10" stroke-linecap="round"/><path id="g-temp" d="M8 56 A46 46 0 0 1 92 56" fill="none" stroke="#fb923c" stroke-width="9" stroke-linecap="round" stroke-dasharray="145" stroke-dashoffset="145"/></svg><div class="gval" id="hw-temp">–</div><div class="glabel">TEMP</div></div>
-</div>
-<section class="hero">
- <div class="who"><span class="orb"></span><div><span class="name" id="hero-name">—</span><span class="pill" id="hero-pill">…</span><div class="state" id="hero-state">Conectando…</div></div></div>
+<section class="card hero">
+ <div class="who"><span class="orb">✦</span><div><div class="name" id="hero-name">—</div><div class="state" id="hero-state">Conectando…</div></div><span class="pill" id="hero-pill">…</span></div>
  <div class="big"><span id="hero-rate">–</span> <small>tok/s</small></div>
- <canvas id="chart" width="1000" height="184"></canvas>
+ <canvas id="chart" width="1000" height="168"></canvas>
  <div class="axis"><span>hace 2 min</span><span id="chart-max"></span><span>ahora</span></div>
  <div class="meta" id="hero-meta"></div>
 </section>
+
 <div class="err" id="err"></div>
 <div class="actions" id="actions"></div>
 <div class="list" id="list"></div>
 <div class="foot"><span id="hermes"></span><span id="updated"></span></div>
+</div>
 <script>
 const $=id=>document.getElementById(id);
 const NAMES={basalt:"Basalt",glimmer:"Glimmer"};
 const STATES={off:"Detenido",loaded:"Cargado",idle:"Cargado",ready:"Cargado",prefill:"Leyendo prompt",generating:"Generando",busy:"Trabajando",loading:"Cargando…",stopping:"Deteniendo…",unknown:"Estado desconocido",running:"En marcha"};
-let busy=false,last=null;
-const history=[]; // {t,rate}
-function name(m){return NAMES[m.id]||(m.id[0].toUpperCase()+m.id.slice(1))}
-function rateOf(m){const r=m.rate??m.recentRate;return r==null?null:Number(r)}
+let busy=false,last=null;const history=[];
+const name=m=>NAMES[m.id]||(m.id[0].toUpperCase()+m.id.slice(1));
+const rateOf=m=>{const r=m.rate??m.recentRate;return r==null?null:Number(r)};
 function showErr(t){$("err").style.display=t?"block":"none";$("err").textContent=t}
 async function action(model,act,label){
  if(busy)return;busy=true;render(last);
@@ -104,51 +107,56 @@ async function action(model,act,label){
 function drawChart(){
  const c=$("chart"),ctx=c.getContext("2d"),W=c.width,H=c.height;
  ctx.clearRect(0,0,W,H);
- const now=Date.now(),span=120000;
- const pts=history.filter(p=>now-p.t<=span);
+ const now=Date.now(),span=120000,pts=history.filter(p=>now-p.t<=span);
  if(pts.length<2){$("chart-max").textContent="";return}
  const max=Math.max(...pts.map(p=>p.rate),1)*1.15;
  $("chart-max").textContent="máx "+(max/1.15).toFixed(0)+" tok/s";
- const X=t=>W-(now-t)/span*W, Y=v=>H-8-(v/max)*(H-22);
  const grad=ctx.createLinearGradient(0,0,W,0);
- grad.addColorStop(0,"#f472b6");grad.addColorStop(.55,"#a78bfa");grad.addColorStop(1,"#22d3ee");
- const bw=Math.max(5,W/72);
- pts.forEach(p=>{const h=Math.max(6,H-Y(p.rate));ctx.fillStyle=grad;
-  ctx.beginPath();ctx.roundRect(X(p.t)-bw/2,H-h,bw*.62,h,bw*.31);ctx.fill()});
- const lp=pts[pts.length-1];
- ctx.beginPath();ctx.arc(X(lp.t),Y(lp.rate),7,0,7);ctx.fillStyle="#67e8f9";ctx.fill();
+ grad.addColorStop(0,"#ec4899");grad.addColorStop(.55,"#8b5cf6");grad.addColorStop(1,"#38bdf8");
+ const bw=Math.max(6,W/72);
+ for(const p of pts){
+  const x=W-(now-p.t)/span*W,h=Math.max(7,p.rate/max*(H-14));
+  ctx.fillStyle=grad;ctx.beginPath();ctx.roundRect(x-bw/2,H-h,bw*.62,h,bw*.31);ctx.fill();
+ }
 }
+function setBar(bar,val,frac,text){$(bar).style.width=Math.max(0,Math.min(100,frac*100))+"%";$(val).textContent=text}
 function render(s){
  if(!s)return;last=s;
  const g=s.gpu||{},r=s.ram||{},models=s.models||[];
- $("hw").innerHTML=`<b>${(g.name||"GPU").replace("NVIDIA GeForce ","")}</b> · ${g.temp??"–"}°`;
- $("g-gpu").style.strokeDashoffset=145*(1-(g.load??0)/100);$("hw-gpu").textContent=(g.load??"–")+"%";$("g-temp").style.strokeDashoffset=145*(1-Math.min(g.temp??0,90)/90);$("hw-temp").textContent=(g.temp??"–")+"°C";
- if(g.total){$("g-vram").style.strokeDashoffset=145*(1-g.used/g.total);$("hw-vram").textContent=(g.used/1024).toFixed(1)+"/"+(g.total/1024).toFixed(0)}
- if(r.total){$("g-ram").style.strokeDashoffset=145*(1-r.used/r.total);$("hw-ram").textContent=(r.used/1073741824).toFixed(1)+"/"+(r.total/1073741824).toFixed(0)}
+ $("gpu-chip").textContent=(g.name||"GPU").replace("NVIDIA GeForce ","");
+ $("temp").textContent=(g.temp??"–")+"°C";
+ setBar("b-gpu","v-gpu",(g.load??0)/100,(g.load??"–")+"%");
+ if(g.total)setBar("b-vram","v-vram",g.used/g.total,(g.used/1024).toFixed(1)+"/"+(g.total/1024).toFixed(0)+" GiB");
+ if(r.total)setBar("b-ram","v-ram",r.used/r.total,(r.used/1073741824).toFixed(1)+"/"+(r.total/1073741824).toFixed(0)+" GiB");
+ setBar("b-temp","v-temp",Math.min(g.temp??0,90)/90,(g.temp??"–")+"°C");
  const hero=models.find(m=>m.loaded&&(m.state==="prefill"||m.state==="generating"||m.state==="busy"||(m.active||0)>0))
         ||models.find(m=>m.loaded)||models[0];
  if(hero){
   $("hero-name").textContent=name(hero);
-  const active=hero.loaded;
-  $("hero-pill").textContent=active?"En marcha":"Detenido";
-  $("hero-pill").style.background=active?"rgba(52,211,153,.16)":"rgba(255,255,255,.08)";
-  $("hero-pill").style.color=active?"#6ee7b7":"#b7abd4";
   $("hero-state").textContent=STATES[hero.state]||hero.state||"";
+  const pill=$("hero-pill");pill.textContent=hero.loaded?"En marcha":"Detenido";pill.className="pill"+(hero.loaded?"":" off");
   const rate=rateOf(hero);
-  $("hero-rate").textContent=active&&rate!=null?rate.toFixed(1):"0";
-  if(active&&rate!=null){history.push({t:Date.now(),rate});while(history.length&&Date.now()-history[0].t>130000)history.shift()}
-  $("hero-meta").textContent=active?[
-    hero.input!=null?hero.input.toLocaleString("es-ES")+" tokens de entrada":null,
-    hero.active!=null?hero.active+" petición(es) activa(s)":null].filter(Boolean).join(" · "):"Ningún modelo cargado ahora mismo";
+  $("hero-rate").textContent=hero.loaded&&rate!=null?rate.toFixed(1):"0";
+  if(hero.loaded&&rate!=null){history.push({t:Date.now(),rate});while(history.length&&Date.now()-history[0].t>130000)history.shift()}
+  $("hero-meta").textContent=hero.loaded?[
+   hero.input!=null?hero.input.toLocaleString("es-ES")+" tokens de entrada":null,
+   hero.active!=null?hero.active+" petición(es) activa(s)":null].filter(Boolean).join(" · ")
+   :"Ningún modelo cargado ahora mismo";
  }
  drawChart();
  const box=$("actions");box.innerHTML="";
  for(const m of models){
-  const b=document.createElement("button");
   const otherLoaded=models.some(x=>x.loaded&&x.id!==m.id);
-  if(!m.loaded){b.textContent=otherLoaded?`Cargar ${name(m)} (descarga antes el activo)`:`Cargar ${name(m)}`;b.onclick=()=>action(m.id,"load","Cargar");if(otherLoaded)b.disabled=true}
-  else{b.textContent=`Descargar ${name(m)}`;b.className="secondary";b.onclick=()=>action(m.id,"unload","Descargar")}
-  if(busy)b.disabled=true;box.appendChild(b);
+  const b=document.createElement("button");
+  if(!m.loaded){
+   b.textContent=otherLoaded?`Cargar ${name(m)} · descarga antes el activo`:`Cargar ${name(m)}`;
+   b.disabled=busy||otherLoaded;
+   b.onclick=()=>action(m.id,"load","Cargar");
+  }else{
+   b.textContent=`Descargar ${name(m)}`;b.className="secondary";b.disabled=busy;
+   b.onclick=()=>action(m.id,"unload","Descargar");
+  }
+  box.appendChild(b);
   if(m.id==="basalt"&&m.state!=="off"){
    const d=document.createElement("button");d.textContent="Detener servidor Basalt";d.className="danger";d.disabled=busy;
    d.onclick=()=>action(m.id,"stop","Detener servidor");box.appendChild(d);
@@ -158,7 +166,7 @@ function render(s){
  for(const m of models){
   const row=document.createElement("div");row.className="row"+(m.loaded?"":" off");
   const rate=rateOf(m);
-  row.innerHTML=`<span class="orb"></span><div class="info"><div class="name">${name(m)}</div><div class="state">${STATES[m.state]||m.state||""}</div></div><div class="rate">${m.loaded&&rate!=null?rate.toFixed(1)+" tok/s":""}</div>`;
+  row.innerHTML=`<span class="orb">✦</span><div class="info"><div class="name">${name(m)}</div><div class="state">${STATES[m.state]||m.state||""}</div></div><div class="rate">${m.loaded&&rate!=null?rate.toFixed(1)+" tok/s":""}</div>`;
   list.appendChild(row);
  }
  const h=((s.services||{}).readings||[]).find(x=>x.id==="hermes");
