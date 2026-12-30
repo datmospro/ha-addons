@@ -62,7 +62,7 @@ button:disabled{opacity:.35;cursor:default}
 <script>
 const $=id=>document.getElementById(id);
 const NAMES={basalt:"Basalt",glimmer:"Glimmer"};
-const STATES={off:"Detenido",loaded:"Cargado",idle:"Cargado",prefill:"Leyendo prompt",generating:"Generando",loading:"Cargando…",stopping:"Deteniendo…",unknown:"Estado desconocido"};
+const STATES={off:"Detenido",loaded:"Cargado",idle:"Cargado",prefill:"Leyendo prompt",generating:"Generando",loading:"Cargando…",stopping:"Deteniendo…",unknown:"Estado desconocido",busy:"Trabajando",ready:"Cargado",running:"En marcha"};
 let busy=false;
 function fmtGiB(b){return (b/1073741824).toFixed(1)}
 async function action(model,act,label){
