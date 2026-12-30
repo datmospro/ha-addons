@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Proxy ingress -> Panel de modelos en el PC de Marc.
+
+Solo escucha dentro del add-on (ingress de Home Assistant pone el login).
+Reenvia al backend del PC anadiendo el token secreto configurado en las
+opciones del add-on; el navegador nunca ve el token ni la IP del PC.
+El backend del PC debe exigir ese token y el firewall de Windows solo
+debe aceptar conexiones al puerto del panel desde la IP de HA.
+"""
+import http.client
+import json
+import os
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+OPTIONS_PATH = "/data/options.json"
+PORT = 8100
+HOP = {"connection", "keep-alive", "proxy-authenticate", "proxy-authorization",
+       "te", "trailers", "transfer-encoding", "upgrade", "host", "content-length"}
+
+
+def load_options():
+    try:
+        with open(OPTIONS_PATH, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
+
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *args):
+        pass
+
+    def _proxy(self):
+        opts = load_options()
+        host = str(opts.get("pc_host") or "").strip()
+        port = int(opts.get("pc_port") or 8765)
+        token = str(opts.get("token") or "").strip()
+        if not host or not token:
+            body = ("Panel de modelos sin configurar: falta pc_host o token "
+                    "en las opciones del add-on.").encode()
+            self.send_response(503)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        length = int(self.headers.get("Content-Length") or 0)
+        payload = self.rfile.read(length) if length else None
+        headers = {k: v for k, v in self.headers.items() if k.lower() not in HOP}
+        headers["X-Panel-Token"] = token
+        headers["X-Forwarded-For"] = self.client_address[0]
+        conn = http.client.HTTPConnection(host, port, timeout=30)
+        try:
+            conn.request(self.command, self.path, body=payload, headers=headers)
+            resp = conn.getresponse()
+            self.send_response(resp.status, resp.reason)
+            for k, v in resp.getheaders():
+                if k.lower() not in HOP:
+                    self.send_header(k, v)
+            self.send_header("Transfer-Encoding", "chunked")
+            self.end_headers()
+            while True:
+                chunk = resp.read(16384)
+                if not chunk:
+                    break
+                self.wfile.write(b"%x\r\n%s\r\n" % (len(chunk), chunk))
+            self.wfile.write(b"0\r\n\r\n")
+        except OSError:
+            body = ("No se puede contactar con el Panel de modelos en el PC. "
+                    "Comprueba que el PC esta encendido, el panel en marcha "
+                    "y el firewall permite la IP de Home Assistant.").encode()
+            try:
+                self.send_response(502)
+                self.send_header("Content-Type", "text/plain; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            except OSError:
+                pass
+        finally:
+            conn.close()
+
+    do_GET = _proxy
+    do_POST = _proxy
+    do_PUT = _proxy
+    do_DELETE = _proxy
+    do_PATCH = _proxy
+
+
+if __name__ == "__main__":
+    ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
