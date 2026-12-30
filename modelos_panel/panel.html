@@ -38,8 +38,22 @@ button:disabled{opacity:.4}
 .foot{display:flex;justify-content:space-between;font-size:12px;color:#8d81ab;margin-top:16px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d399;margin-right:6px}
 .dot.bad{background:#f87171}
+
+.hwbars{margin-top:12px;display:grid;gap:7px}
+.hwrow{display:grid;grid-template-columns:44px 1fr 92px;align-items:center;gap:10px;font-size:11.5px;color:#a99fc0}
+.hwrow b{color:#ddd3f2;font-weight:600;text-align:right}
+.bar{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .8s}
+#bar-gpu{background:linear-gradient(90deg,#f472b6,#a78bfa)}
+#bar-vram{background:linear-gradient(90deg,#a78bfa,#22d3ee)}
+#bar-ram{background:linear-gradient(90deg,#22d3ee,#34d399)}
 </style></head><body>
 <header><h1>Modelos locales</h1><div class="hw" id="hw">—</div></header>
+<div class="hwbars">
+ <div class="hwrow"><span>GPU</span><div class="bar"><i id="bar-gpu" style="width:0%"></i></div><b id="hw-gpu">–</b></div>
+ <div class="hwrow"><span>VRAM</span><div class="bar"><i id="bar-vram" style="width:0%"></i></div><b id="hw-vram">–</b></div>
+ <div class="hwrow"><span>RAM</span><div class="bar"><i id="bar-ram" style="width:0%"></i></div><b id="hw-ram">–</b></div>
+</div>
 <section class="hero">
  <div class="who"><span class="orb"></span><div><span class="name" id="hero-name">—</span><span class="pill" id="hero-pill">…</span><div class="state" id="hero-state">Conectando…</div></div></div>
  <div class="big"><span id="hero-rate">–</span> <small>tok/s</small></div>
@@ -98,7 +112,10 @@ function drawChart(){
 function render(s){
  if(!s)return;last=s;
  const g=s.gpu||{},r=s.ram||{},models=s.models||[];
- $("hw").innerHTML=`<b>${(g.name||"GPU").replace("NVIDIA GeForce ","")}</b> ${g.temp??"–"}° · ${g.load??"–"}%<br>VRAM ${g.total?(g.used/1024).toFixed(1)+"/"+(g.total/1024).toFixed(0):"–"} GiB · RAM ${r.total?(r.used/1073741824).toFixed(1)+"/"+(r.total/1073741824).toFixed(1):"–"} GiB`;
+ $("hw").innerHTML=`<b>${(g.name||"GPU").replace("NVIDIA GeForce ","")}</b> · ${g.temp??"–"}°`;
+ $("bar-gpu").style.width=(g.load??0)+"%";$("hw-gpu").textContent=(g.load??"–")+"%";
+ if(g.total){$("bar-vram").style.width=(g.used/g.total*100)+"%";$("hw-vram").textContent=(g.used/1024).toFixed(1)+"/"+(g.total/1024).toFixed(0)+" GiB"}
+ if(r.total){$("bar-ram").style.width=(r.used/r.total*100)+"%";$("hw-ram").textContent=(r.used/1073741824).toFixed(1)+"/"+(r.total/1073741824).toFixed(1)+" GiB"}
  const hero=models.find(m=>m.loaded&&(m.state==="prefill"||m.state==="generating"||m.state==="busy"||(m.active||0)>0))
         ||models.find(m=>m.loaded)||models[0];
  if(hero){
