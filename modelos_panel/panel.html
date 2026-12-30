@@ -45,7 +45,7 @@ button.secondary{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,
 button.danger{background:transparent;box-shadow:none;color:#9a8db8;font-weight:550;padding:8px;font-size:14px}
 button:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
 .list{display:flex;flex-direction:column;gap:10px}
-.row{display:flex;align-items:center;gap:13px;padding:15px 16px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.row .acts{display:flex;gap:8px;margin-top:10px}.row .acts button{flex:1;padding:10px;border-radius:12px}.row{flex-wrap:wrap;display:flex;align-items:center;gap:13px;padding:15px 16px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
 .row .orb{width:38px;height:38px;border-radius:12px;font-size:17px;box-shadow:none}
 .row.off .orb{background:conic-gradient(from 210deg,#4b4358,#5d5470,#3d364c,#4b4358)}
 .row .info{flex:1;min-width:0}
@@ -78,7 +78,7 @@ button:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
 </section>
 
 <div class="err" id="err"></div>
-<div class="actions" id="actions"></div>
+
 <div class="list" id="list"></div>
 <div class="foot"><span id="hermes"></span><span id="updated"></span></div>
 </div>
@@ -144,29 +144,28 @@ function render(s){
    :"Ningún modelo cargado ahora mismo";
  }
  drawChart();
- const box=$("actions");box.innerHTML="";
- for(const m of models){
-  const otherLoaded=models.some(x=>x.loaded&&x.id!==m.id);
-  const b=document.createElement("button");
-  if(!m.loaded){
-   b.textContent=otherLoaded?`Cargar ${name(m)} · descarga antes el activo`:`Cargar ${name(m)}`;
-   b.disabled=busy||otherLoaded;
-   b.onclick=()=>action(m.id,"load","Cargar");
-  }else{
-   b.textContent=`Descargar ${name(m)}`;b.className="secondary";b.disabled=busy;
-   b.onclick=()=>action(m.id,"unload","Descargar");
-  }
-  box.appendChild(b);
-  if(m.id==="basalt"&&m.state!=="off"){
-   const d=document.createElement("button");d.textContent="Detener servidor Basalt";d.className="danger";d.disabled=busy;
-   d.onclick=()=>action(m.id,"stop","Detener servidor");box.appendChild(d);
-  }
- }
  const list=$("list");list.innerHTML="";
  for(const m of models){
   const row=document.createElement("div");row.className="row"+(m.loaded?"":" off");
   const rate=rateOf(m);
   row.innerHTML=`<span class="orb">✦</span><div class="info"><div class="name">${name(m)}</div><div class="state">${STATES[m.state]||m.state||""}</div></div><div class="rate">${m.loaded&&rate!=null?rate.toFixed(1)+" tok/s":""}</div>`;
+  const acts=document.createElement("div");acts.className="acts";acts.style.flexBasis="100%";
+  const otherLoaded=models.some(x=>x.loaded&&x.id!==m.id);
+  const b=document.createElement("button");
+  if(!m.loaded){
+   b.textContent=otherLoaded?"Cargar · descarga antes el activo":"Cargar";
+   b.disabled=busy||otherLoaded;
+   b.onclick=()=>action(m.id,"load","Cargar");
+  }else{
+   b.textContent="Descargar";b.className="secondary";b.disabled=busy;
+   b.onclick=()=>action(m.id,"unload","Descargar");
+  }
+  acts.appendChild(b);
+  if(m.id==="basalt"&&m.state!=="off"){
+   const d=document.createElement("button");d.textContent="Detener servidor";d.className="danger";d.disabled=busy;
+   d.onclick=()=>action(m.id,"stop","Detener servidor");acts.appendChild(d);
+  }
+  row.appendChild(acts);
   list.appendChild(row);
  }
  const h=((s.services||{}).readings||[]).find(x=>x.id==="hermes");

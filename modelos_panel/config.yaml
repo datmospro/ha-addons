@@ -1,5 +1,5 @@
 name: "Panel de modelos"
-version: "3.0.0"
+version: "3.1.0"
 slug: "modelos_panel"
 description: "Proxy seguro (ingress) al Panel de modelos del PC: GPU, Basalt y Glimmer tras el login de Home Assistant, con token secreto hacia el PC."
 url: "https://github.com/datmospro/ha-addons/tree/main/modelos_panel"
@@ -12,7 +12,7 @@ init: false
 ingress: true
 ingress_port: 8100
 panel_icon: "mdi:chip"
-panel_title: "Modelos"
+panel_title: "IA Local"
 panel_admin: true
 options:
   pc_host: "192.168.0.144"
