@@ -347,9 +347,14 @@ def stop_copy(torrent_hash):
             Movie.update(copy_paused=True, copy_pause_reason='manual').where(Movie.torrent_hash == torrent_hash).execute()
         job = CopyJob.get_or_none(CopyJob.torrent_hash == torrent_hash)
         resumable = job and json.loads(job.options_json).get('_verification_required', False)
+        # Orphan job: its movie was deleted/ignored and no worker owns it, so
+        # nothing will ever consume a stop request; cancel it outright.
+        orphan = job and (movie is None or movie.ignored) \
+            and torrent_hash not in COPY_ACTIVE and torrent_hash not in COPY_PROGRESS
         if job and (job.state in ('queued', 'running') or (resumable and job.state == 'error')):
             # A saved stop remains pending until its owned temporary files are cleaned.
-            state = 'running' if resumable or torrent_hash in COPY_ACTIVE or job.state == 'running' else 'cancelled'
+            state = 'cancelled' if orphan else \
+                'running' if resumable or torrent_hash in COPY_ACTIVE or job.state == 'running' else 'cancelled'
             CopyJob.update(state=state, stop_requested=True,
                            updated_at=datetime.datetime.now()).where(CopyJob.id == job.id).execute()
             if resumable and torrent_hash not in COPY_PROGRESS:
@@ -359,7 +364,7 @@ def stop_copy(torrent_hash):
         if active:
             STOP_FLAGS.add(torrent_hash)
             COPY_CONDITION.notify_all()
-        result = bool(movie or active)
+        result = bool(movie or active or job)
     if cleanup_job:
         threading.Thread(target=Context().run, args=(run_copy_job, cleanup_job.id), daemon=True).start()
     return result
@@ -761,6 +766,15 @@ def recover_copy_jobs():
         for old_job in jobs:
             job = CopyJob.get_by_id(old_job.id)
             if job.state not in ('queued', 'running'):
+                continue
+            # Never resurrect copies of movies deleted from the panel or
+            # ignored: cancel those orphan jobs instead of re-queueing them.
+            movie = Movie.get_or_none(Movie.torrent_hash == job.torrent_hash)
+            if movie is None or movie.ignored:
+                CopyJob.update(state='cancelled', stop_requested=True,
+                               message='Película eliminada del panel; tarea de copia cancelada',
+                               updated_at=datetime.datetime.now()).where(CopyJob.id == job.id).execute()
+                logger.info(f"Cancelled orphan copy job {job.id} ({job.torrent_hash}): movie deleted or ignored")
                 continue
             try:
                 if register_copy_job(job):

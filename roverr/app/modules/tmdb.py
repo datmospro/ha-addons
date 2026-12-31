@@ -1212,7 +1212,15 @@ def delete_movie(torrent_hash, ignore_movie=True):
         movie.delete_instance()
         logger.info(f"Successfully deleted movie from database: {movie_title}")
         trigger_movies_update_callback()
-        
+
+    # Purge any queued/running copy job so deleting a movie never leaves an
+    # orphan task blocking the copy queue.
+    try:
+        from .mover import stop_copy
+        stop_copy(torrent_hash)
+    except Exception as e:
+        logger.error(f"Error cancelling copy job for {torrent_hash}: {e}")
+
     return True
 
 def add_to_watchlist(torrent_hash, days):

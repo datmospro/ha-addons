@@ -1,3 +1,8 @@
+## 4.5.26
+
+- Eliminar una película del panel cancela también su tarea de copia en cola o en curso, para que no queden tareas huérfanas bloqueando la cola.
+- Al arrancar, las tareas de copia de películas eliminadas o ignoradas se cancelan en vez de volver a la cola, y «Detener» funciona sobre esas tareas huérfanas.
+
 ## 4.5.25
 
 - La cola de copias usa el mismo título y año que la comprobación inicial para torrents con nombres de archivo no estándar.
