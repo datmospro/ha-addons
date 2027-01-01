@@ -102,12 +102,12 @@ button:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
 const $=id=>document.getElementById(id);
 const NAMES={basalt:"Basalt",glimmer:"Glimmer"};
 const STATES={off:"Detenido",loaded:"Cargado",idle:"Cargado",ready:"Cargado",prefill:"Leyendo prompt",generating:"Generando",busy:"Trabajando",loading:"Cargando…",stopping:"Deteniendo…",unknown:"Estado desconocido",running:"En marcha"};
-let busy=false,last=null;const history=[];
+let busy=false,last=null,lastUpdated=null,stale=true,polling=false,pollTimer;const history=[];
 const name=m=>NAMES[m.id]||(m.id[0].toUpperCase()+m.id.slice(1));
 const rateOf=m=>{const r=m.rate??m.recentRate;return r==null?null:Number(r)};
 function showErr(t){$("err").style.display=t?"block":"none";$("err").textContent=t}
 async function action(model,act,label){
- if(busy)return;busy=true;render(last);
+ if(busy||stale)return;busy=true;render(last);
  try{
   let r=await fetch(`./api/models/${model}/${act}`,{method:"POST",headers:{"X-Panel-Action":"1"}});
   if(r.status===412){
@@ -153,7 +153,7 @@ function render(s){
   const pill=$("hero-pill");pill.textContent=hero.loaded?"En marcha":"Detenido";pill.className="pill"+(hero.loaded?"":" off");
   const rate=rateOf(hero);
   $("hero-rate").textContent=hero.loaded&&rate!=null?rate.toFixed(1):"0";
-  if(hero.loaded&&rate!=null){history.push({t:Date.now(),rate});while(history.length&&Date.now()-history[0].t>130000)history.shift()}
+  if(!stale&&hero.loaded&&rate!=null){history.push({t:Date.now(),rate});while(history.length&&Date.now()-history[0].t>130000)history.shift()}
   $("hero-meta").textContent=hero.loaded?[
    hero.input!=null?hero.input.toLocaleString("es-ES")+" tokens de entrada":null,
    hero.active!=null?hero.active+" petición(es) activa(s)":null].filter(Boolean).join(" · ")
@@ -170,15 +170,15 @@ function render(s){
   const b=document.createElement("button");
   if(!m.loaded){
    b.textContent=otherLoaded?"Cargar · descarga antes el activo":"Cargar";
-   b.disabled=busy||otherLoaded;
+   b.disabled=busy||stale||otherLoaded;
    b.onclick=()=>action(m.id,"load","Cargar");
   }else{
-   b.textContent="Descargar";b.className="secondary";b.disabled=busy;
+   b.textContent="Descargar";b.className="secondary";b.disabled=busy||stale;
    b.onclick=()=>action(m.id,"unload","Descargar");
   }
   acts.appendChild(b);
   if(m.id==="basalt"&&m.state!=="off"){
-   const d=document.createElement("button");d.textContent="Detener servidor";d.className="danger";d.disabled=busy;
+   const d=document.createElement("button");d.textContent="Detener servidor";d.className="danger";d.disabled=busy||stale;
    d.onclick=()=>action(m.id,"stop","Detener servidor");acts.appendChild(d);
   }
   row.appendChild(acts);
@@ -186,18 +186,31 @@ function render(s){
  }
  const h=((s.services||{}).readings||[]).find(x=>x.id==="hermes");
  $("hermes").innerHTML=h?`<span class="dot${h.state==="online"?"":" bad"}"></span>Hermes ${h.state==="online"?"disponible · "+h.latency+" ms":h.state}`:"";
- $("updated").textContent="Actualizado "+new Date().toLocaleTimeString("es-ES");
+ $("updated").textContent=(stale?"Último dato ":"Actualizado ")+lastUpdated.toLocaleTimeString("es-ES");
 }
 async function poll(){
+ if(polling)return;
+ clearTimeout(pollTimer);
+ polling=true;
  try{
-  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),14000);
-  const r=await fetch("./api/status",{signal:ctl.signal});clearTimeout(t);
+  const r=await fetch("./api/status",{signal:AbortSignal.timeout(25000),cache:"no-store"});
   if(!r.ok)throw new Error("HTTP "+r.status);
-  render(await r.json());showErr("");
- }catch(e){showErr("No se puede contactar con el motor del panel en tu PC.")}
- setTimeout(poll,1800);
+  const status=await r.json();
+  if(!Array.isArray(status.models)||!status.models.length||status.models.some(m=>m.state==="unknown"))throw new Error("Estado incompleto");
+  stale=false;
+  lastUpdated=new Date();
+  render(status);
+  showErr("");
+ }catch{
+  stale=true;
+  render(last);
+  showErr(lastUpdated?"Estado sin actualizar desde las "+lastUpdated.toLocaleTimeString("es-ES")+".":"Estado de los modelos temporalmente no disponible.");
+ }finally{
+  polling=false;
+  pollTimer=setTimeout(poll,1800);
+ }
 }
-const EVENT_LABELS={online:"Motor disponible",offline:"Conexión perdida",reconnected:"Motor vuelve a responder",requested:"Carga solicitada",loaded:"Modelo cargado",failed:"Falló la solicitud de carga",unloaded:"Modelo descargado"};
+const EVENT_LABELS={online:"Motor disponible",offline:"Conexión perdida",reconnected:"Motor vuelve a responder",requested:"Carga solicitada",loaded:"Modelo cargado",still_active:"Modelo sigue activo",failed:"Falló la solicitud de carga",unloaded:"Modelo descargado"};
 async function pollActivity(){
  const state=$("activity-state"),empty=$("activity-empty");
  try{

@@ -47,3 +47,7 @@ si se reinicia el add-on. Una reconexión indica que el motor volvió a responde
 El add-on no puede distinguir un reinicio de Windows de un corte de red.
 Una carga se confirma cuando la API indica que el modelo está activo.
 El historial empieza a registrarse al actualizar el add-on.
+
+La conexión se comprueba mediante `/api/session`; dos fallos consecutivos
+registran una desconexión. Si la telemetría se retrasa, el panel conserva la
+última lectura y desactiva los controles hasta disponer de datos nuevos.
