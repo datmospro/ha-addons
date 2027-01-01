@@ -56,6 +56,17 @@ button:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
 .foot{display:flex;justify-content:space-between;font-size:12px;color:#8d81ab;padding:2px 4px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d399;margin-right:6px}
 .dot.bad{background:#f87171}
+.activity summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-size:15px;font-weight:700;list-style:none}
+.activity summary::-webkit-details-marker{display:none}
+.activity .pill{margin-left:0}
+.activity .status{color:#fda4af;background:rgba(248,113,113,.14)}
+.activity ol{list-style:none;padding:0;margin-top:12px;max-height:300px;overflow:auto}
+.activity li{display:grid;grid-template-columns:9px 1fr auto;align-items:baseline;gap:9px;padding:10px 0;border-top:1px solid rgba(255,255,255,.09);font-size:13px}
+.activity li::before{content:"";width:7px;height:7px;border-radius:50%;background:#a78bfa}
+.activity li[data-kind="offline"]::before,.activity li[data-kind="failed"]::before{background:#fb7185}
+.activity li[data-kind="loaded"]::before,.activity li[data-kind="reconnected"]::before{background:#6ee7b7}
+.activity time{font-size:11px;color:#c4b8de;white-space:nowrap}
+.activity .empty{color:#c4b8de;font-size:13px;margin-top:12px}
 </style></head><body><div class="wrap">
 <header><div><h1>Modelos locales</h1><div class="sub">IA en tu PC, sin nube</div></div><span class="chip" id="gpu-chip">RTX 3060</span></header>
 
@@ -80,6 +91,11 @@ button:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
 <div class="err" id="err"></div>
 
 <div class="list" id="list"></div>
+<details class="card activity" open>
+ <summary>Actividad del motor <span class="pill off" id="activity-state">Comprobando…</span></summary>
+ <p class="empty" id="activity-empty">Consultando historial…</p>
+ <ol id="activity-events" aria-label="Historial del motor"></ol>
+</details>
 <div class="foot"><span id="hermes"></span><span id="updated"></span></div>
 </div>
 <script>
@@ -181,5 +197,36 @@ async function poll(){
  }catch(e){showErr("No se puede contactar con el motor del panel en tu PC.")}
  setTimeout(poll,1800);
 }
+const EVENT_LABELS={online:"Motor disponible",offline:"Conexión perdida",reconnected:"Motor vuelve a responder",requested:"Carga solicitada",loaded:"Modelo cargado",failed:"Falló la solicitud de carga",unloaded:"Modelo descargado"};
+async function pollActivity(){
+ const state=$("activity-state"),empty=$("activity-empty");
+ try{
+  const response=await fetch("./api/panel-activity",{cache:"no-store",signal:AbortSignal.timeout(6000)});
+  if(!response.ok)throw new Error();
+  const {events}=await response.json();
+  const connection=events.find(event=>["online","offline","reconnected"].includes(event.kind));
+  const disconnected=connection?.kind==="offline";
+  state.textContent=!connection?"Sin datos":disconnected?"Sin conexión":"Disponible";
+  state.className="pill"+(!connection?" off":disconnected?" status":"");
+  empty.hidden=events.length>0;
+  empty.textContent="Todavía no hay eventos registrados.";
+  const rows=events.flatMap(event=>{
+   if(!Object.hasOwn(EVENT_LABELS,event.kind))return [];
+   const row=document.createElement("li"),label=document.createElement("span"),time=document.createElement("time");
+   row.dataset.kind=event.kind;
+   label.textContent=EVENT_LABELS[event.kind]+(event.model?" · "+event.model:"");
+   time.dateTime=event.at;
+   time.textContent=new Date(event.at).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+   row.append(label,time);
+   return [row];
+  });
+  $("activity-events").replaceChildren(...rows);
+ }catch{
+  state.textContent="Historial no disponible";
+  state.className="pill off";
+  empty.hidden=true;
+ }finally{setTimeout(pollActivity,10000)}
+}
+pollActivity();
 poll();
 </script></body></html>

@@ -39,3 +39,11 @@ un modelo activo o hay una operación en curso, espera. Los reintentos de carga
 se espacian al menos un minuto. Descargar o detener el modelo desde el add-on
 cancela su recuperación. Desactiva `restore_last_model` para suspender esta
 función. El monitor de Windows sigue siendo el encargado de arrancar el motor.
+
+## Actividad del motor
+
+El panel conserva los últimos 40 eventos observados desde Home Assistant, incluso
+si se reinicia el add-on. Una reconexión indica que el motor volvió a responder.
+El add-on no puede distinguir un reinicio de Windows de un corte de red.
+Una carga se confirma cuando la API indica que el modelo está activo.
+El historial empieza a registrarse al actualizar el add-on.
