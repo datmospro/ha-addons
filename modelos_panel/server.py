@@ -9,8 +9,13 @@ debe aceptar conexiones al puerto del panel desde la IP de HA.
 """
 import http.client
 import json
+import logging
+import threading
+from contextlib import nullcontext
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+from recovery import ACTION, ModelRecovery
 
 OPTIONS_PATH = "/data/options.json"
 PORT = 8100
@@ -24,6 +29,9 @@ def load_options():
             return json.load(fh)
     except (OSError, ValueError):
         return {}
+
+
+recovery = ModelRecovery(load_options)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -70,8 +78,15 @@ class Handler(BaseHTTPRequestHandler):
         headers["X-Forwarded-For"] = self.client_address[0]
         conn = http.client.HTTPConnection(host, port, timeout=30)
         try:
-            conn.request(self.command, self.path, body=payload, headers=headers)
-            resp = conn.getresponse()
+            action = ACTION.fullmatch(self.path) if self.command == "POST" else None
+            with recovery.lock if action else nullcontext():
+                conn.request(self.command, self.path, body=payload, headers=headers)
+                resp = conn.getresponse()
+                if action and resp.status == 200 and opts.get("restore_last_model", True):
+                    try:
+                        recovery.manual_action([host, port], action)
+                    except OSError as error:
+                        logging.warning("No se pudo guardar la acción: %s", error)
             self.send_response(resp.status, resp.reason)
             for k, v in resp.getheaders():
                 if k.lower() not in HOP:
@@ -106,4 +121,6 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+    threading.Thread(target=recovery.run, daemon=True).start()
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()

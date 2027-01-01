@@ -1,3 +1,8 @@
+## 3.2.0
+
+- Recupera el último modelo tras volver a conectar con el motor de Windows.
+- Guarda el modelo en los datos persistentes del add-on y respeta las descargas manuales.
+
 # Changelog
 
 ## 1.1.0

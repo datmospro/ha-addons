@@ -29,3 +29,13 @@ usa el lanzador local para recuperar el motor. Si el puerto sigue ocupado y
 la API falla, registra el incidente en `logs/panel-monitor.log`. Si la tarea se
 configura para ejecutarse solo con la sesión iniciada, requiere una sesión de
 Windows abierta para recuperar el motor.
+
+## Recuperación del último modelo
+
+Con `restore_last_model` activado, el add-on comprueba el panel cada 10 segundos
+incluso sin una pestaña abierta. Guarda en `/data` el último modelo observado
+como cargado y solicita su carga cuando el motor vuelve a responder. Si ya hay
+un modelo activo o hay una operación en curso, espera. Los reintentos de carga
+se espacian al menos un minuto. Descargar o detener el modelo desde el add-on
+cancela su recuperación. Desactiva `restore_last_model` para suspender esta
+función. El monitor de Windows sigue siendo el encargado de arrancar el motor.
