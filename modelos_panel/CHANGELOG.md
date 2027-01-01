@@ -1,3 +1,7 @@
+## 3.3.0
+
+- Historial de desconexiones, reconexiones y cargas confirmadas en el panel.
+
 ## 3.2.0
 
 - Recupera el último modelo tras volver a conectar con el motor de Windows.

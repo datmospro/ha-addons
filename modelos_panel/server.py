@@ -12,7 +12,7 @@ import json
 import logging
 import threading
 from contextlib import nullcontext
-import os
+import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from recovery import ACTION, ModelRecovery
@@ -51,9 +51,22 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control","no-store")
         self.end_headers();self.wfile.write(body)
 
+    def _activity(self):
+        opts = load_options()
+        target = [str(opts.get("pc_host") or "").strip(), int(opts.get("pc_port") or 8765)]
+        body = json.dumps({"events": recovery.events(target)}).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_GET(self):
         if self.path in ("/","/index.html"):
             self._panel()
+        elif re.fullmatch(r"(?:/api/hassio_ingress/[a-zA-Z0-9_~.-]+)?/api/panel-activity", self.path):
+            self._activity()
         else:
             self._proxy()
 
