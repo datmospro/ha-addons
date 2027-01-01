@@ -21,6 +21,8 @@ class ModelRecovery:
         self.lock = threading.Lock()
         self.recovering = True
         self.retry_at = 0
+        self.failed_probes = 0
+        self.probe_target = None
         self.manual_load = None
         self.activity_path = self.path.with_name("panel-activity.json")
         try:
@@ -67,7 +69,7 @@ class ModelRecovery:
         self.recovering = False
 
     def request(self, target, token, method, path):
-        conn = http.client.HTTPConnection(*target, timeout=8)
+        conn = http.client.HTTPConnection(*target, timeout=3 if path == "/api/session" else 25)
         try:
             conn.request(method, path, headers={"X-Panel-Token": token, "X-Panel-Action": "1"})
             response = conn.getresponse()
@@ -86,17 +88,31 @@ class ModelRecovery:
         with self.lock:
             events = self.events(target)
             connection = next((e["kind"] for e in events if e["kind"] in {"online", "offline", "reconnected"}), None)
+            if self.probe_target != target:
+                self.probe_target = target
+                self.failed_probes = 0
             try:
-                models = self.request(target, token, "GET", "/api/status")["models"]
-            except (OSError, ValueError, KeyError, http.client.HTTPException):
-                self.recovering = True
-                if connection != "offline":
-                    self.record(target, "offline")
+                session = self.request(target, token, "GET", "/api/session")
+                if session.get("panel") != "modelos":
+                    raise ValueError("Respuesta de sesión inesperada")
+            except (OSError, ValueError, AttributeError, http.client.HTTPException):
+                self.failed_probes += 1
+                if self.failed_probes >= 2:
+                    self.recovering = True
+                    if connection != "offline":
+                        self.record(target, "offline")
                 return
+            self.failed_probes = 0
             if connection == "offline":
                 self.record(target, "reconnected")
             elif connection is None:
                 self.record(target, "online")
+            try:
+                models = self.request(target, token, "GET", "/api/status")["models"]
+            except (OSError, ValueError, KeyError, http.client.HTTPException):
+                return
+            if not isinstance(models, list) or not models or any(m.get("state") == "unknown" for m in models):
+                return
             last = self.remembered(target)
             active = [m["id"] for m in models if m.get("loaded") and m.get("state") in ACTIVE]
             current = next((m for m in models if m.get("id") == last), None)
@@ -106,9 +122,11 @@ class ModelRecovery:
                     selected = active[0]
                 if selected:
                     events = self.events(target)
-                    previous = next((e for e in events if e["kind"] in {"offline", "reconnected", "loaded", "unloaded"}), {})
+                    previous = next((e for e in events if e["kind"] in {"reconnected", "requested", "loaded", "still_active", "unloaded"}), {})
                     model_name = next((m.get("name") or m["id"] for m in models if m["id"] == selected), selected)
-                    if previous.get("kind") != "loaded" or previous.get("model") != model_name:
+                    if previous.get("kind") == "reconnected" and selected == last:
+                        self.record(target, "still_active", model_name)
+                    elif previous.get("kind") not in {"loaded", "still_active"} or previous.get("model") != model_name:
                         self.record(target, "loaded", model_name)
                 if selected and selected != last:
                     self.remember(target, selected)

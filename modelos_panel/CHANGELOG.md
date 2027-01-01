@@ -1,3 +1,9 @@
+## 3.3.1
+
+- Comprueba la conexión mediante `/api/session` y exige dos fallos consecutivos.
+- Conserva el último estado válido mientras la telemetría está retrasada.
+- Distingue un modelo que sigue activo de una carga confirmada.
+
 ## 3.3.0
 
 - Historial de desconexiones, reconexiones y cargas confirmadas en el panel.
